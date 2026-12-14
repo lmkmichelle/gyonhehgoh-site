@@ -34,13 +34,13 @@ export default function Scene({ onSelect }: { onSelect: (id: string) => void }) 
         color="#ffb25c"
         intensity={4.2}
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={phone ? [2048, 2048] : [4096, 4096]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.03}
-        shadow-camera-left={-14}
-        shadow-camera-right={14}
-        shadow-camera-top={14}
-        shadow-camera-bottom={-14}
+        shadow-camera-left={-34}
+        shadow-camera-right={34}
+        shadow-camera-top={34}
+        shadow-camera-bottom={-34}
         shadow-camera-far={90}
       />
 
@@ -55,8 +55,8 @@ export default function Scene({ onSelect }: { onSelect: (id: string) => void }) 
       </mesh>
 
       <Grass count={phone ? 9000 : 28000} />
-      <Treeline />
       <Suspense fallback={null}>
+        <Treeline onSelect={onSelect} />
         <Field onSelect={onSelect} />
       </Suspense>
 

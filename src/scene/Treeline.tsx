@@ -1,39 +1,32 @@
-import { Instance, Instances } from '@react-three/drei'
+import { Instance, Instances, useGLTF } from '@react-three/drei'
+import { BLACK, Clickable, HOVER, useModel } from './Field'
 
-// Placeholder forest edge behind the field (non-clickable until step 3 adds maple and nut trees).
-// shortcut: blob crowns, swap for maple.glb / nut-tree.glb when they exist.
+// Forest edge behind the field. maple.glb is 14 m tall, ~13 m across.
+// shortcut: every tree is a maple until nut-tree.glb exists; then mix them and give nut trees their own panel.
 const rand = (i: number) => {
   const x = Math.sin(i * 78.233) * 43758.5453
   return x - Math.floor(x)
 }
-const trees = Array.from({ length: 110 }, (_, i) => {
-  const a = Math.PI * (0.88 + (i / 109) * 1.25) + (rand(i) - 0.5) * 0.08 // arc behind the field
-  const r = 17 + rand(i + 7) * 16
-  return { x: Math.cos(a) * r, z: Math.sin(a) * r, h: 9 + rand(i + 3) * 6, w: 3 + rand(i + 5) * 2 }
+const trees = Array.from({ length: 44 }, (_, i) => {
+  const a = Math.PI * (0.88 + (i / 43) * 1.25) + (rand(i) - 0.5) * 0.06 // arc behind the field
+  const r = 18 + (i % 2) * 7 + rand(i + 7) * 5 // two staggered rows
+  return { x: Math.cos(a) * r, z: Math.sin(a) * r, s: 0.7 + rand(i + 3) * 0.45, ry: rand(i + 5) * Math.PI * 2 }
 })
-const crowns = trees.flatMap((t, i) =>
-  [0, 1, 2, 3, 4].map((k) => ({
-    x: t.x + (rand(i * 9 + k) - 0.5) * t.w,
-    y: t.h * (0.45 + k * 0.13),
-    z: t.z + (rand(i * 7 + k) - 0.5) * t.w,
-    s: t.w * (0.6 + rand(i * 5 + k) * 0.35),
-    c: ['#2f4216', '#3e5420', '#4d6426', '#5c7030', '#36491a'][k],
-  })),
-)
 
-export function Treeline() {
+useGLTF.preload('/models/maple.glb')
+
+export function Treeline({ onSelect }: { onSelect: (id: string) => void }) {
+  const maple = useModel('/models/maple.glb')
   return (
-    <group>
-      <Instances limit={trees.length} castShadow>
-        <cylinderGeometry args={[0.18, 0.3, 1, 7]} />
-        <meshStandardMaterial color="#4a3a2a" roughness={1} />
-        {trees.map((t, i) => <Instance key={i} position={[t.x, t.h * 0.4, t.z]} scale={[1, t.h * 0.8, 1]} />)}
-      </Instances>
-      <Instances limit={crowns.length} castShadow receiveShadow>
-        <icosahedronGeometry args={[1, 2]} />
-        <meshStandardMaterial roughness={0.95} />
-        {crowns.map((c, i) => <Instance key={i} position={[c.x, c.y, c.z]} scale={[c.s, c.s * 0.8, c.s]} color={c.c} />)}
-      </Instances>
-    </group>
+    <Clickable id="maple" label="Maple" onSelect={onSelect}>
+      {(hover) => {
+        maple.material.emissive = hover ? HOVER : BLACK
+        return (
+          <Instances limit={trees.length} geometry={maple.geometry} material={maple.material} castShadow receiveShadow>
+            {trees.map((t, i) => <Instance key={i} position={[t.x, 0, t.z]} rotation={[0, t.ry, 0]} scale={t.s} />)}
+          </Instances>
+        )
+      }}
+    </Clickable>
   )
 }

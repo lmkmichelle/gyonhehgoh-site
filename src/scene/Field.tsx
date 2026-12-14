@@ -36,7 +36,7 @@ useGLTF.preload('/models/corn.glb')
 useGLTF.preload('/models/squash.glb')
 
 // The single mesh in a cleaned model, with its own material copy so hover can tint it.
-function useModel(url: string) {
+export function useModel(url: string) {
   const { scene } = useGLTF(url)
   return useMemo(() => {
     let mesh: Mesh | undefined
@@ -49,10 +49,10 @@ function useModel(url: string) {
   }, [scene])
 }
 
-const HOVER = new Color('#3a2a08')
-const BLACK = new Color('#000')
+export const HOVER = new Color('#3a2a08')
+export const BLACK = new Color('#000')
 
-function Clickable({ id, label, onSelect, children }: {
+export function Clickable({ id, label, onSelect, children }: {
   id: string; label: string; onSelect: (id: string) => void; children: (hover: boolean) => ReactNode
 }) {
   const [hover, setHover] = useState(false)
