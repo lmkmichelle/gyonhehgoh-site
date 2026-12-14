@@ -1,8 +1,7 @@
 import { Instance, Instances, useGLTF } from '@react-three/drei'
 import { BLACK, Clickable, HOVER, useModel } from './Field'
 
-// Forest edge behind the field. maple.glb is 14 m tall, ~13 m across.
-// shortcut: every tree is a maple until nut-tree.glb exists; then mix them and give nut trees their own panel.
+// Forest edge behind the field: maples (14 m) mixed with nut trees (16 m), every third tree a nut tree.
 const rand = (i: number) => {
   const x = Math.sin(i * 78.233) * 43758.5453
   return x - Math.floor(x)
@@ -14,19 +13,35 @@ const trees = Array.from({ length: 44 }, (_, i) => {
 })
 
 useGLTF.preload('/models/maple.glb')
+useGLTF.preload('/models/nut-tree.glb')
+const maples = trees.filter((_, i) => i % 3 !== 1)
+const nuts = trees.filter((_, i) => i % 3 === 1)
 
 export function Treeline({ onSelect }: { onSelect: (id: string) => void }) {
   const maple = useModel('/models/maple.glb')
+  const nut = useModel('/models/nut-tree.glb')
   return (
-    <Clickable id="maple" label="Maple" onSelect={onSelect}>
-      {(hover) => {
-        maple.material.emissive = hover ? HOVER : BLACK
-        return (
-          <Instances limit={trees.length} geometry={maple.geometry} material={maple.material} castShadow receiveShadow>
-            {trees.map((t, i) => <Instance key={i} position={[t.x, 0, t.z]} rotation={[0, t.ry, 0]} scale={t.s} />)}
-          </Instances>
-        )
-      }}
-    </Clickable>
+    <>
+      <Clickable id="maple" label="Maple" onSelect={onSelect}>
+        {(hover) => {
+          maple.material.emissive = hover ? HOVER : BLACK
+          return (
+            <Instances limit={maples.length} geometry={maple.geometry} material={maple.material} castShadow receiveShadow>
+              {maples.map((t, i) => <Instance key={i} position={[t.x, 0, t.z]} rotation={[0, t.ry, 0]} scale={t.s} />)}
+            </Instances>
+          )
+        }}
+      </Clickable>
+      <Clickable id="forest-edge" label="Nut trees" onSelect={onSelect}>
+        {(hover) => {
+          nut.material.emissive = hover ? HOVER : BLACK
+          return (
+            <Instances limit={nuts.length} geometry={nut.geometry} material={nut.material} castShadow receiveShadow>
+              {nuts.map((t, i) => <Instance key={i} position={[t.x, 0, t.z]} rotation={[0, t.ry, 0]} scale={t.s} />)}
+            </Instances>
+          )
+        }}
+      </Clickable>
+    </>
   )
 }

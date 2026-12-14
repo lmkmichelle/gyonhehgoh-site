@@ -32,7 +32,15 @@ const squash = Array.from({ length: 20 }, (_, i) => {
     : { x: (i - 15.5) + 0.5, z: (rand(i) - 0.5) * 5, r: rand(i + 3) * 6, s: 0.6 + rand(i + 5) * 0.25 }
 })
 
+// Tobacco grows among the squash (it deters the insects squash attracts). tobacco.glb is 1.2 m tall.
+// Placed beside the edge squash (not inside the field) so the shorter tobacco isn't hidden by corn.
+const tobacco = [0, 1, 3, 5, 7, 9].map((i, k) => {
+  const a = (i / 12) * Math.PI * 2 + 0.2 + 0.3 // just past squash i on the edge ring
+  return { x: Math.cos(a) * 5.0, z: Math.sin(a) * 4.5, r: rand(k + 40) * 6, s: 0.9 + rand(k + 41) * 0.25 }
+})
+
 useGLTF.preload('/models/corn.glb')
+useGLTF.preload('/models/tobacco.glb')
 useGLTF.preload('/models/squash.glb')
 
 // The single mesh in a cleaned model, with its own material copy so hover can tint it.
@@ -74,6 +82,7 @@ export function Clickable({ id, label, onSelect, children }: {
 export function Field({ onSelect }: { onSelect: (id: string) => void }) {
   const cornModel = useModel('/models/corn.glb')
   const squashModel = useModel('/models/squash.glb')
+  const tobaccoModel = useModel('/models/tobacco.glb')
 
   return (
     <>
@@ -107,6 +116,17 @@ export function Field({ onSelect }: { onSelect: (id: string) => void }) {
           return (
             <Instances limit={squash.length} geometry={squashModel.geometry} material={squashModel.material} castShadow receiveShadow>
               {squash.map((s, i) => <Instance key={i} position={[s.x, 0, s.z]} rotation={[0, s.r, 0]} scale={s.s} />)}
+            </Instances>
+          )
+        }}
+      </Clickable>
+
+      <Clickable id="tobacco" label="Tobacco" onSelect={onSelect}>
+        {(hover) => {
+          tobaccoModel.material.emissive = hover ? HOVER : BLACK
+          return (
+            <Instances limit={tobacco.length} geometry={tobaccoModel.geometry} material={tobaccoModel.material} castShadow receiveShadow>
+              {tobacco.map((t, i) => <Instance key={i} position={[t.x, 0, t.z]} rotation={[0, t.r, 0]} scale={t.s} />)}
             </Instances>
           )
         }}
