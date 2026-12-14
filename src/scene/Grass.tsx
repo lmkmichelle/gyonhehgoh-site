@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { wet } from './Stream'
 import { Color, Float32BufferAttribute, InstancedMesh, MeshStandardMaterial, Object3D, PlaneGeometry } from 'three'
 
 // Instanced grass blades around the field, swaying in the wind (vertex shader patch on a standard material).
@@ -45,7 +46,8 @@ export function Grass({ count }: { count: number }) {
       // ring outside the soil; denser near the field, thinning toward the trees
       const a = Math.random() * Math.PI * 2
       const r = 6.2 + Math.pow(Math.random(), 1.6) * 22
-      o.position.set(Math.cos(a) * r, 0, Math.sin(a) * r)
+      const x = Math.cos(a) * r, z = Math.sin(a) * r
+      o.position.set(x, wet(x, z) ? -1 : 0, z) // blades in the stream are sunk out of sight
       o.rotation.set((Math.random() - 0.5) * 0.4, Math.random() * Math.PI, 0)
       o.scale.setScalar(0.6 + Math.random() * 0.9)
       o.updateMatrix()

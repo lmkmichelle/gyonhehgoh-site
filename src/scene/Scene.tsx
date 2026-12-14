@@ -6,6 +6,7 @@ import { ToneMappingMode } from 'postprocessing'
 import { NoToneMapping } from 'three'
 import { Field, type Select } from './Field'
 import { Grass } from './Grass'
+import { Stream } from './Stream'
 import { Treeline } from './Treeline'
 
 // Low golden-hour sun to the right and slightly behind the default view: plants get warm side light and long shadows, like the reference image.
@@ -21,6 +22,7 @@ function Garden({ onSelect }: { onSelect: Select }) {
     <>
       <Treeline onSelect={onSelect} />
       <Field onSelect={onSelect} />
+      <Stream onSelect={onSelect} />
     </>
   )
 }

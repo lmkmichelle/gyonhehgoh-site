@@ -1,4 +1,5 @@
 import { Instance, Instances } from '@react-three/drei'
+import { wet } from './Stream'
 import { BLACK, Clickable, HOVER, pick, useModel, type Select } from './Field'
 
 // Forest edge behind the field: maples (14 m) mixed with nut trees (16 m), every third tree a nut tree.
@@ -10,7 +11,7 @@ const trees = Array.from({ length: 44 }, (_, i) => {
   const a = Math.PI * (0.88 + (i / 43) * 1.25) + (rand(i) - 0.5) * 0.06 // arc behind the field
   const r = 18 + (i % 2) * 7 + rand(i + 7) * 5 // two staggered rows
   return { x: Math.cos(a) * r, z: Math.sin(a) * r, s: 0.7 + rand(i + 3) * 0.45, ry: rand(i + 5) * Math.PI * 2 }
-})
+}).filter((t) => !wet(t.x, t.z, 1.5))
 
 const maples = trees.filter((_, i) => i % 3 !== 1)
 const nuts = trees.filter((_, i) => i % 3 === 1)
