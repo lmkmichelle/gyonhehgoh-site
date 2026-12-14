@@ -8,7 +8,20 @@ type Selection = { id: string; at: { x: number; y: number } }
 
 export default function App() {
   const [selected, setSelected] = useState<Selection | null>(null)
-  const [season, setSeason] = useState<Season>('warming')
+  const [season, setSeason] = useState<Season>('warming') // what the scene and cards show
+  const [want, setWant] = useState<Season>('warming') // what the switch shows; leads `season` during the fade
+  const [veil, setVeil] = useState(false)
+  const switchTo = (s: Season) => {
+    if (s === want) return
+    setWant(s)
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return setSeason(s)
+    // fade into haze, swap the scene while it's covered, fade back out (timings match .season-veil in index.css)
+    setVeil(true)
+    setTimeout(() => {
+      setSeason(s)
+      setTimeout(() => setVeil(false), 250)
+    }, 550)
+  }
   const stage = useRef<HTMLDivElement>(null)
   const panel = selected ? panelById(selected.id) : undefined
   const select = useCallback((id: string, at: Selection['at']) => setSelected({ id, at }), [])
@@ -19,13 +32,16 @@ export default function App() {
 
   return (
     <>
+      <div className={`season-veil ${want}${veil ? ' on' : ''}`} aria-hidden="true">
+        <span>{SEASON_LABEL[want]}</span>
+      </div>
       <header className="site-header">
         <h1>Gyǫnhéhgǫh</h1>
         <p>“our sustenance” — click a glowing marker to learn more.</p>
       </header>
       <div className="season-switch" role="group" aria-label="Season">
         {(['warming', 'cold'] as const).map((s) => (
-          <button key={s} className={s} aria-pressed={season === s} onClick={() => setSeason(s)}>
+          <button key={s} className={s} aria-pressed={want === s} onClick={() => switchTo(s)}>
             {SEASON_LABEL[s]}
           </button>
         ))}

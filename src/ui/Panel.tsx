@@ -58,13 +58,14 @@ export function Panel({ panel, season, anchor, onClose }: {
           {panel.tags.map((t) => <li key={t}>{t}</li>)}
         </ul>
       )}
-      {panel.paragraphs.map((p, i) => <p key={i}><Inline text={p} /></p>)}
       {extra.length > 0 && (
-        <section className={`season-note ${season}`}>
+        // first, so the card visibly changes with the season; key replays the fade-in on every switch
+        <section className={`season-note ${season}`} key={season}>
           <h3>{SEASON_LABEL[season]}</h3>
           {extra.map((p, i) => <p key={i}><Inline text={p} /></p>)}
         </section>
       )}
+      {panel.paragraphs.map((p, i) => <p key={i}><Inline text={p} /></p>)}
       {sources.length > 0 && (
         <>
           <h3>Sources</h3>

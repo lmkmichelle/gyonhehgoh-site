@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { Environment, Html, OrbitControls, Sky, useGLTF, useProgress } from '@react-three/drei'
+import { Environment, OrbitControls, Sky, useGLTF, useProgress } from '@react-three/drei'
 import { Bloom, BrightnessContrast, EffectComposer, HueSaturation, N8AO, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing'
 import { ToneMappingMode } from 'postprocessing'
 import { NoToneMapping } from 'three'
@@ -34,9 +34,10 @@ function Garden({ season, onSelect }: { season: Season; onSelect: Select }) {
   )
 }
 
+// Plain DOM outside the canvas: a drei <Html> fallback unmounts mid-render when loading ends, which React reports as an error.
 function Loading() {
-  const { progress } = useProgress()
-  return <Html center className="loading-models">Loading the garden… {Math.round(progress)}%</Html>
+  const { active, progress } = useProgress()
+  return active ? <p className="loading-models" role="status">Loading the garden… {Math.round(progress)}%</p> : null
 }
 
 const phone = typeof window !== 'undefined' && window.matchMedia('(max-width: 700px)').matches
@@ -44,6 +45,7 @@ const phone = typeof window !== 'undefined' && window.matchMedia('(max-width: 70
 export default function Scene({ season, onSelect, onMiss }: { season: Season; onSelect: Select; onMiss: () => void }) {
   const look = LOOK[season]
   return (
+    <>
     <Canvas
       shadows="soft"
       onPointerMissed={onMiss}
@@ -82,7 +84,7 @@ export default function Scene({ season, onSelect, onMiss }: { season: Season; on
       </mesh>
 
       <Grass count={phone ? 9000 : 28000} tint={look.ground} />
-      <Suspense fallback={<Loading />}>
+      <Suspense fallback={null}>
         <Garden season={season} onSelect={onSelect} />
       </Suspense>
 
@@ -98,5 +100,7 @@ export default function Scene({ season, onSelect, onMiss }: { season: Season; on
         <SMAA />
       </EffectComposer>
     </Canvas>
+    <Loading />
+    </>
   )
 }
