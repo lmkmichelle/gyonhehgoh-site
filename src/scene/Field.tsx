@@ -167,32 +167,16 @@ function Planted({ url, items, hover }: { url: string; items: Placed[]; hover: b
   )
 }
 
-// Cold season: the field is left with cut stalks (01-corn) — a short stub on every grid point, some stalks knocked flat.
-const stubs = stalks.map((c, i) => ({ ...c, h: 0.25 + rand(i + 200) * 0.25, tx: (rand(i + 201) - 0.5) * 0.3, tz: (rand(i + 202) - 0.5) * 0.3 }))
-const fallen = stalks.filter((_, i) => i % 5 === 0).map((c, i) => ({ ...c, a: rand(i + 300) * Math.PI * 2 }))
-const stalkGeo = new CylinderGeometry(0.022, 0.04, 1, 7).translate(0, 0.5, 0)
-const stalkMat = new MeshStandardMaterial({ color: '#7d6a4a', roughness: 0.95 })
-
-function Stubble({ hover }: { hover: boolean }) {
-  stalkMat.emissive = hover ? HOVER : BLACK
-  return (
-    <>
-      <Instances limit={stubs.length} geometry={stalkGeo} material={stalkMat} castShadow receiveShadow>
-        {stubs.map((c, i) => <Instance key={i} position={[c.x, 0, c.z]} rotation={[c.tx, c.r, c.tz]} scale={[1, c.h, 1]} />)}
-      </Instances>
-      <Instances limit={fallen.length} geometry={stalkGeo} material={stalkMat} castShadow receiveShadow>
-        {fallen.map((c, i) => <Instance key={i} position={[c.x, 0.03, c.z]} rotation={[Math.PI / 2 - 0.08, 0, c.a]} scale={[0.8, 0.9, 0.8]} />)}
-      </Instances>
-    </>
-  )
-}
+// Cold season: the field is left with cut stalks (01-corn). corn-stubble.glb is corn.glb cut at 55 cm with dried colours
+// (scripts/make-stubble.py), one on every grid point.
+const stubs = stalks.map((c, i) => ({ x: c.x, z: c.z, r: c.r, s: 0.75 + rand(i + 200) * 0.5 }))
 
 export function Field({ season, onSelect }: { season: Season; onSelect: Select }) {
   const cold = season === 'cold' // what shows in which season: research/site-copy/15-season-map.md
   return (
     <>
       <Clickable id="corn" label="Corn" marker={[cornMark.x, cold ? 0.9 : cornMark.s * 2 + 0.25, cornMark.z]} onSelect={onSelect}>
-        {(hover) => cold ? <Stubble hover={hover} /> : <Planted url="/models/corn.glb" items={corn} hover={hover} />}
+        {(hover) => <Planted key={season} url={cold ? '/models/corn-stubble.glb' : '/models/corn.glb'} items={cold ? stubs : corn} hover={hover} />}
       </Clickable>
       <Clickable id="beans" label="Beans" hidden={cold} marker={[beanMark.x, beanMark.s * 0.9, beanMark.z]} onSelect={onSelect}>
         {(hover) => <Planted url="/models/corn-bean.glb" items={beans} hover={hover} />}
