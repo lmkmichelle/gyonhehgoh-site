@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, CatmullRomCurve3, IcosahedronGeometry, MeshStandardMaterial, RepeatWrapping, Vector3 } from 'three'
+import { BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, CatmullRomCurve3, IcosahedronGeometry, MeshStandardMaterial, RepeatWrapping, Vector2, Vector3 } from 'three'
 import { Instance, Instances } from '@react-three/drei'
 import { BLACK, Clickable, HOVER, type Select } from './Field'
 
@@ -31,7 +31,7 @@ function ribbon(halfWidth: number, y: number) {
     const t = curve.getTangentAt(i / (path.length - 1))
     const w = halfWidth * (0.85 + rand(i) * 0.3)
     pos.push(p.x - t.z * w, y, p.z + t.x * w, p.x + t.z * w, y, p.z - t.x * w)
-    uv.push(0, i * 0.3, 1, i * 0.3) // v runs downstream, so scrolling the texture makes the water flow
+    uv.push(0, i * 0.12, 1.3, i * 0.12) // ~2.5 m tiles; v runs downstream, so scrolling the texture makes the water flow
     if (i) index.push(2 * i - 2, 2 * i, 2 * i - 1, 2 * i - 1, 2 * i, 2 * i + 1)
   })
   const g = new BufferGeometry()
@@ -42,19 +42,25 @@ function ribbon(halfWidth: number, y: number) {
   return g
 }
 
-// Ripple normal map drawn once on a canvas: overlapping sine waves, tileable.
+// Ripple normal map drawn once on a canvas: tileable value noise in a few octaves, so no pattern repeats visibly.
 function ripples() {
-  const n = 128, c = document.createElement('canvas')
+  const n = 256, c = document.createElement('canvas')
   c.width = c.height = n
   const ctx = c.getContext('2d')!, img = ctx.createImageData(n, n)
-  const h = (x: number, y: number) => {
-    const k = (2 * Math.PI) / n
-    return Math.sin(x * k * 3 + Math.sin(y * k * 2) * 1.5) + Math.sin(y * k * 5 + x * k * 2) * 0.6 + Math.sin((x + y) * k * 7) * 0.3
+  const smooth = (t: number) => t * t * (3 - 2 * t)
+  const noise = (x: number, y: number, cells: number, seed: number) => {
+    const fx = (x / n) * cells, fy = (y / n) * cells
+    const x0 = Math.floor(fx), y0 = Math.floor(fy), tx = smooth(fx - x0), ty = smooth(fy - y0)
+    const v = (i: number, j: number) => rand(((i % cells) + cells) % cells * 131 + (((j % cells) + cells) % cells) * 7919 + seed)
+    const a = v(x0, y0) + (v(x0 + 1, y0) - v(x0, y0)) * tx
+    const b = v(x0, y0 + 1) + (v(x0 + 1, y0 + 1) - v(x0, y0 + 1)) * tx
+    return a + (b - a) * ty
   }
+  const h = (x: number, y: number) => noise(x, y, 8, 1) * 0.55 + noise(x, y, 16, 2) * 0.3 + noise(x, y, 32, 3) * 0.1
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++) {
       const dx = h(x + 1, y) - h(x - 1, y), dy = h(x, y + 1) - h(x, y - 1), i = (y * n + x) * 4
-      img.data.set([128 - dx * 40, 128 - dy * 40, 255, 255], i)
+      img.data.set([128 - dx * 900, 128 - dy * 900, 255, 255], i)
     }
   ctx.putImageData(img, 0, 0)
   const t = new CanvasTexture(c)
@@ -80,7 +86,7 @@ const bankStones = path.flatMap((p, i) => {
 })
 
 export function Stream({ onSelect }: { onSelect: Select }) {
-  const { water, bank, rock, rockMat, looseMat } = useMemo(() => {
+  const { water, pool, bank, rock, rockMat, looseMat } = useMemo(() => {
     // river stone: welded sphere, smoothly bumped and flattened, with smooth normals
     const rock = mergeVertices(new IcosahedronGeometry(1, 3).deleteAttribute('normal').deleteAttribute('uv'))
     const p = rock.attributes.position
@@ -91,7 +97,8 @@ export function Stream({ onSelect }: { onSelect: Select }) {
     }
     rock.computeVertexNormals()
     return {
-      water: new MeshStandardMaterial({ color: '#1a2c24', roughness: 0.3, metalness: 0, normalMap: ripples(), envMapIntensity: 0.3 }),
+      water: new MeshStandardMaterial({ color: '#1a2c24', roughness: 0.15, metalness: 0, normalMap: ripples(), normalScale: new Vector2(0.4, 0.4), envMapIntensity: 0.35 }),
+      pool: new MeshStandardMaterial({ color: '#17271f', roughness: 0.12, metalness: 0, normalMap: ripples(), normalScale: new Vector2(0.12, 0.12), envMapIntensity: 0.35 }),
       bank: new MeshStandardMaterial({ color: '#5b4a32', roughness: 1 }),
       rock,
       rockMat: new MeshStandardMaterial({ roughness: 0.9 }), // per-stone color comes from the instances
@@ -103,11 +110,12 @@ export function Stream({ onSelect }: { onSelect: Select }) {
   const poolGeo = useMemo(() => {
     const g = new CircleGeometry(POOL.r - 0.1, 48)
     const uv = g.attributes.uv
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 12, uv.getY(i) * 12) // ripples same size as in the stream
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 4.4, uv.getY(i) * 4.4) // ripples same size as in the stream
     return g
   }, [])
   useFrame((_, dt) => {
-    water.normalMap!.offset.y -= dt * 0.08
+    water.normalMap!.offset.y -= dt * 0.12 // the stream flows
+    pool.normalMap!.offset.x += dt * 0.006 // the enclosed water barely drifts
   })
 
   return (
@@ -117,7 +125,7 @@ export function Stream({ onSelect }: { onSelect: Select }) {
       <mesh position={[POOL.x, 0.025, POOL.z]} rotation-x={-Math.PI / 2} material={bank} receiveShadow>
         <circleGeometry args={[POOL.r + 0.6, 48]} />
       </mesh>
-      <mesh position={[POOL.x, 0.031, POOL.z]} rotation-x={-Math.PI / 2} geometry={poolGeo} material={water} receiveShadow />
+      <mesh position={[POOL.x, 0.031, POOL.z]} rotation-x={-Math.PI / 2} geometry={poolGeo} material={pool} receiveShadow />
       <Instances limit={bankStones.length} geometry={rock} material={looseMat} castShadow receiveShadow>
         {bankStones.map((s, i) => <Instance key={i} position={[s.x, 0.02, s.z]} rotation={[0, s.ry, 0]} scale={s.s} color={s.color} />)}
       </Instances>
