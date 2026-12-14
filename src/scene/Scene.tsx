@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { Environment, OrbitControls, Sky, useGLTF } from '@react-three/drei'
+import { Environment, Html, OrbitControls, Sky, useGLTF, useProgress } from '@react-three/drei'
 import { Bloom, BrightnessContrast, EffectComposer, HueSaturation, N8AO, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing'
 import { ToneMappingMode } from 'postprocessing'
 import { NoToneMapping } from 'three'
@@ -12,7 +12,7 @@ import { Treeline } from './Treeline'
 const SUN: [number, number, number] = [30, 8, -6]
 const HAZE = '#c99a62'
 // Every model, loaded together: plants appear in one go, and nothing re-suspends after the markers mount.
-const MODELS = ['corn', 'squash', 'tobacco', 'maple', 'nut-tree'].map((m) => `/models/${m}.glb`)
+const MODELS = ['corn', 'corn-bean', 'squash', 'tobacco', 'strawberry', 'drying-rack', 'basket', 'maple', 'nut-tree'].map((m) => `/models/${m}.glb`)
 MODELS.forEach((url) => useGLTF.preload(url))
 
 function Garden({ onSelect }: { onSelect: Select }) {
@@ -23,6 +23,11 @@ function Garden({ onSelect }: { onSelect: Select }) {
       <Field onSelect={onSelect} />
     </>
   )
+}
+
+function Loading() {
+  const { progress } = useProgress()
+  return <Html center className="loading-models">Loading the garden… {Math.round(progress)}%</Html>
 }
 
 const phone = typeof window !== 'undefined' && window.matchMedia('(max-width: 700px)').matches
@@ -70,7 +75,7 @@ export default function Scene({ onSelect, onMiss }: { onSelect: Select; onMiss: 
       </mesh>
 
       <Grass count={phone ? 9000 : 28000} />
-      <Suspense fallback={null}>
+      <Suspense fallback={<Loading />}>
         <Garden onSelect={onSelect} />
       </Suspense>
 

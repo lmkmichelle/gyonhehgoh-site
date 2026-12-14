@@ -9,6 +9,7 @@
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; height: 100%; }
 .stage { position: fixed; inset: 0; outline: none; }
+.loading-models { white-space: nowrap; font-style: italic; font-size: 1.3rem; color: #fff8e8; text-shadow: 0 1px 3px rgb(40 25 10 / 0.8); }
 .loading { display: grid; place-items: center; height: 100%; margin: 0; }
 
 .site-header { position: fixed; top: 0; left: 0; z-index: 1; padding: 1rem 1.25rem; pointer-events: none; }

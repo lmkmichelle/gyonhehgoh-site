@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import type { ThreeEvent } from '@react-three/fiber'
 import { Html, Instances, Instance, useGLTF } from '@react-three/drei'
-import { CatmullRomCurve3, Color, Mesh, MeshStandardMaterial, Vector3 } from 'three'
+import { Color, Mesh, MeshStandardMaterial } from 'three'
 
 export type Select = (id: string, at: { x: number; y: number }) => void
 type Vec3 = [number, number, number]
@@ -19,19 +19,18 @@ const rand = (i: number) => {
   return x - Math.floor(x)
 }
 
-// Bean vine: a helix 1 m tall, scaled per stalk (shortcut: procedural until a bean model exists).
-const helix = new CatmullRomCurve3(
-  Array.from({ length: 81 }, (_, i) => new Vector3(Math.cos(i * 0.4) * 0.06, i / 80, Math.sin(i * 0.4) * 0.06)),
-)
-
-// Corn on a regular grid (not mounds): 8 × 8, 1 m apart. corn.glb is 2.0 m tall.
+// Corn on a regular grid (not mounds): 8 × 8, 1 m apart. corn.glb and corn-bean.glb are 2.0 m tall.
+// Beans climb every other stalk (checkerboard), so corn and beans each stay clickable on their own.
 const GRID = 8
-const corn = Array.from({ length: GRID * GRID }, (_, i) => ({
+const stalks = Array.from({ length: GRID * GRID }, (_, i) => ({
   x: (i % GRID) - (GRID - 1) / 2 + (rand(i + 7) - 0.5) * 0.12,
   z: Math.floor(i / GRID) - (GRID - 1) / 2 + (rand(i + 13) - 0.5) * 0.12,
-  h: 1.8 + rand(i) * 0.4,
+  s: (1.8 + rand(i) * 0.4) / 2,
   r: rand(i + 99) * Math.PI * 2,
+  bean: ((i % GRID) + Math.floor(i / GRID)) % 2 === 1,
 }))
+const corn = stalks.filter((c) => !c.bean)
+const beans = stalks.filter((c) => c.bean)
 
 // Squash sprawls low between the corn rows and around the field edge (on the soil). squash.glb is 1.6 m across.
 const squash = Array.from({ length: 20 }, (_, i) => {
@@ -49,6 +48,21 @@ const tobacco = [0, 1, 3, 5, 7, 9].map((i, k) => {
   return { x: Math.cos(a) * 5.0, z: Math.sin(a) * 4.5, r: rand(k + 40) * 6, s: 0.9 + rand(k + 41) * 0.25 }
 })
 
+
+// Food storage just outside the field on the left, toward the trees (as in the reference image):
+// drying rack (2 m) turned to face the default camera, and baskets of dried corn.
+const rack = [{ x: -6.9, z: 0.9, r: 0.66, s: 1 }]
+const baskets = [
+  { x: -6.0, z: 1.9, r: 0.3, s: 1 },
+  { x: -6.5, z: 2.5, r: 1.9, s: 0.85 },
+  { x: -7.9, z: 0.1, r: 4.1, s: 0.95 },
+]
+
+// Wild strawberries in low patches along the edge of the soil, leaving a gap beside the storage area.
+const strawberries = Array.from({ length: 44 }, (_, i) => {
+  const a = (i / 44) * Math.PI * 2
+  return { x: Math.cos(a) * 5.95, z: Math.sin(a) * 5.35, r: rand(i + 60) * 6, s: 0.8 + rand(i + 61) * 0.5 }
+}).filter((p) => Math.hypot(p.x - rack[0].x, p.z - rack[0].z) > 2.4)
 
 // The single mesh in a cleaned model, with its own material copy so hover can tint it.
 export function useModel(url: string) {
@@ -109,59 +123,47 @@ export function Clickable({ id, label, marker, onSelect, children }: {
   )
 }
 
-const tobaccoMark = pick(tobacco, -4, 2), squashMark = pick(squash, 0.5, 4), beanMark = pick(corn, 2.5, 2), cornMark = pick(corn, -1.5, -1.5)
+const tobaccoMark = pick(tobacco, -4, 2), squashMark = pick(squash, 0.5, 4), beanMark = pick(beans, 2.5, 2), cornMark = pick(corn, -1.5, -1.5)
+const berryMark = pick(strawberries, 4.5, 4)
+
+type Placed = { x: number; z: number; r: number; s: number }
+
+// One model instanced at every placement; tinted while its group is hovered.
+function Planted({ url, items, hover }: { url: string; items: Placed[]; hover: boolean }) {
+  const { geometry, material } = useModel(url)
+  material.emissive = hover ? HOVER : BLACK
+  return (
+    <Instances limit={items.length} geometry={geometry} material={material} castShadow receiveShadow>
+      {items.map((p, i) => <Instance key={i} position={[p.x, 0, p.z]} rotation={[0, p.r, 0]} scale={p.s} />)}
+    </Instances>
+  )
+}
 
 export function Field({ onSelect }: { onSelect: Select }) {
-  const cornModel = useModel('/models/corn.glb')
-  const squashModel = useModel('/models/squash.glb')
-  const tobaccoModel = useModel('/models/tobacco.glb')
-
   return (
     <>
-      <Clickable id="corn" label="Corn" marker={[cornMark.x, cornMark.h + 0.25, cornMark.z]} onSelect={onSelect}>
-        {(hover) => {
-          cornModel.material.emissive = hover ? HOVER : BLACK
-          return (
-            <Instances limit={corn.length} geometry={cornModel.geometry} material={cornModel.material} castShadow receiveShadow>
-              {corn.map((c, i) => <Instance key={i} position={[c.x, 0, c.z]} rotation={[0, c.r, 0]} scale={c.h / 2} />)}
-            </Instances>
-          )
-        }}
+      <Clickable id="corn" label="Corn" marker={[cornMark.x, cornMark.s * 2 + 0.25, cornMark.z]} onSelect={onSelect}>
+        {(hover) => <Planted url="/models/corn.glb" items={corn} hover={hover} />}
       </Clickable>
-
-      <Clickable id="beans" label="Beans" marker={[beanMark.x, beanMark.h * 0.45, beanMark.z]} onSelect={onSelect}>
-        {(hover) => (
-          // vine spirals around every stalk, a bit wider than the stalk so it can be clicked on its own
-          <Instances limit={corn.length}>
-            <tubeGeometry args={[helix, 120, 0.009, 4]} />
-            <meshStandardMaterial color={hover ? '#94c060' : '#4f6a28'} emissive={hover ? '#1e3008' : '#000'} />
-            {corn.map((c, i) => (
-              <Instance key={i} position={[c.x, 0, c.z]} rotation={[0, c.r, 0]} scale={[1, c.h * 0.8, 1]} />
-            ))}
-          </Instances>
-        )}
+      <Clickable id="beans" label="Beans" marker={[beanMark.x, beanMark.s * 0.9, beanMark.z]} onSelect={onSelect}>
+        {(hover) => <Planted url="/models/corn-bean.glb" items={beans} hover={hover} />}
       </Clickable>
-
       <Clickable id="squash" label="Squash" marker={[squashMark.x, 0.85, squashMark.z]} onSelect={onSelect}>
-        {(hover) => {
-          squashModel.material.emissive = hover ? HOVER : BLACK
-          return (
-            <Instances limit={squash.length} geometry={squashModel.geometry} material={squashModel.material} castShadow receiveShadow>
-              {squash.map((s, i) => <Instance key={i} position={[s.x, 0, s.z]} rotation={[0, s.r, 0]} scale={s.s} />)}
-            </Instances>
-          )
-        }}
+        {(hover) => <Planted url="/models/squash.glb" items={squash} hover={hover} />}
       </Clickable>
-
       <Clickable id="tobacco" label="Tobacco" marker={[tobaccoMark.x, tobaccoMark.s * 1.2 + 0.2, tobaccoMark.z]} onSelect={onSelect}>
-        {(hover) => {
-          tobaccoModel.material.emissive = hover ? HOVER : BLACK
-          return (
-            <Instances limit={tobacco.length} geometry={tobaccoModel.geometry} material={tobaccoModel.material} castShadow receiveShadow>
-              {tobacco.map((t, i) => <Instance key={i} position={[t.x, 0, t.z]} rotation={[0, t.r, 0]} scale={t.s} />)}
-            </Instances>
-          )
-        }}
+        {(hover) => <Planted url="/models/tobacco.glb" items={tobacco} hover={hover} />}
+      </Clickable>
+      <Clickable id="strawberries" label="Wild strawberries" marker={[berryMark.x, 0.45, berryMark.z]} onSelect={onSelect}>
+        {(hover) => <Planted url="/models/strawberry.glb" items={strawberries} hover={hover} />}
+      </Clickable>
+      <Clickable id="storage" label="Food storage" marker={[rack[0].x, 1.3, rack[0].z]} onSelect={onSelect}>
+        {(hover) => (
+          <>
+            <Planted url="/models/drying-rack.glb" items={rack} hover={hover} />
+            <Planted url="/models/basket.glb" items={baskets} hover={hover} />
+          </>
+        )}
       </Clickable>
     </>
   )
