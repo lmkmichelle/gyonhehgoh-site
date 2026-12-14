@@ -35,3 +35,6 @@ CLAUDE.md
 ASSETS.md
 TODO-language.md
 .claude/
+
+# Raw Meshy downloads (large, unoptimized): only cleaned files in public/models/ are published
+art/

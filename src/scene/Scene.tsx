@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Environment, OrbitControls, Sky } from '@react-three/drei'
 import { Bloom, BrightnessContrast, EffectComposer, HueSaturation, N8AO, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing'
@@ -55,7 +56,9 @@ export default function Scene({ onSelect }: { onSelect: (id: string) => void }) 
 
       <Grass count={phone ? 9000 : 28000} />
       <Treeline />
-      <Field onSelect={onSelect} />
+      <Suspense fallback={null}>
+        <Field onSelect={onSelect} />
+      </Suspense>
 
       <OrbitControls makeDefault target={[0, 1, 0]} minDistance={4} maxDistance={24} maxPolarAngle={1.45} enableDamping />
 
