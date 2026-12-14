@@ -1,18 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Panel as PanelData, Season } from '../content'
 import { Inline } from './inline'
-
-function Term({ term }: { term: string }) {
-  // "(verify)" after a word means the spelling is still being checked with Steve.
-  return term.split(/(\(verify\))/).map((part, i) =>
-    part === '(verify)'
-      ? <span key={i} className="verify">spelling being verified</span>
-      : <span key={i} lang="cay">{part}</span>,
-  )
-}
+import { Term } from './Term'
 
 const GAP = 28, MARGIN = 16
 export const SEASON_LABEL: Record<Season, string> = { warming: 'Warming season', cold: 'Cold season' }
+// Cayuga names on the season switch (15-season-map.md); best guesses, marked unverified in content/terms.ts
+export const SEASON_TERM: Record<Season, string> = { warming: 'gęnhéhneh', cold: 'go̱hsréhneh' }
 
 // Floating card beside the point that was clicked, flipped and clamped so it stays on screen.
 // On phones CSS turns it into a bottom sheet and ignores this position.
@@ -52,7 +46,7 @@ export function Panel({ panel, season, anchor, onClose }: {
     >
       <button className="close" onClick={onClose} aria-label="Close panel">×</button>
       <h2 id="panel-title">{panel.title}</h2>
-      {panel.term && <p className="term"><Term term={panel.term} /></p>}
+      {panel.term && <p className="term"><Term text={panel.term} /></p>}
       {panel.tags.length > 0 && (
         <ul className="tags" aria-label="Evidence">
           {panel.tags.map((t) => <li key={t}>{t}</li>)}

@@ -8,7 +8,6 @@
       "Course teaching"
     ],
     "paragraphs": [
-      "**Acknowledgment:** [Michelle writes a short acknowledgment of gyǫnhéhgǫh here, in the spirit of the Ganǫ́hǫnyǫhk.]",
       "You may know this garden as the \"Three Sisters\": corn, beans and squash. That name is a mistranslation. The original Haudenosaunee idea is a *sisterhood* of food plants that work together, and it was never limited to three.",
       "Gyǫnhéhgǫh means \"our sustenance.\" It includes the planted crops, along with tobacco and wild strawberries, maple, nuts, and the many plants gathered from the land. This garden is a way to explore that whole system: the science of how the plants help each other, the history of the people who grew them, and the knowledge still carried today.",
       "Click any part of the scene to learn more."
@@ -16,7 +15,23 @@
     "sources": [
       "Stephen Henhawk, personal communication, December 2026.",
       "Henhawk, Wibberly & Whitman (2026), *Gyǫnhéhgǫh: Our sustenance* [Lecture slides]."
-    ]
+    ],
+    "ack": {
+      "lines": [
+        [
+          "Da:neʔ waʔne: węhni̱hsradeʔ degadęnǫhǫnyǫhaʔ neʔ gwe:goh gyǫnhéhgǫh.",
+          "And now, today, I acknowledge all of our sustenance."
+        ],
+        [
+          "Ǫgwadraʔswi:yo: shęh awahdó:gaʔ shęhǫ́ʔdę: ǫgwayę:toʔ.",
+          "We are fortunate that what we planted has grown."
+        ]
+      ],
+      "paragraphs": [
+        "Before anything else, we give thanks for gyǫnhéhgǫh, our sustenance: the corn, the beans and the squash, the tobacco and the wild strawberries, the maple and the nut trees, and all the plants of the field and the forest that keep the people alive. They work together, as people work together, and they have never stopped doing what they were given to do.",
+        "This garden shares knowledge of the Hodinǫhsǫ́:nih, and of the Gayogo̱hó:nǫʔ in particular, whose homelands surround Cayuga Lake, where Cornell University stands today. It is offered with gratitude to Stephen Henhawk, Gayogo̱hó:nǫʔ, Wolf Clan, for his teaching."
+      ]
+    }
   },
   {
     "id": "corn",
@@ -108,7 +123,7 @@
   {
     "id": "tobacco",
     "title": "Tobacco",
-    "term": "oyęʔgwaʔ (verify)",
+    "term": "oyęʔgwaʔ",
     "tags": [
       "Oral teaching"
     ],
@@ -125,7 +140,7 @@
   {
     "id": "strawberries",
     "title": "Wild strawberries",
-    "term": "jihsǫ́:dak (verify)",
+    "term": "jihsǫ́:dak",
     "tags": [
       "Oral teaching",
       "Creation Story"
@@ -152,7 +167,7 @@
   {
     "id": "maple",
     "title": "Maple",
-    "term": "ohwáhdaʔ (verify) · sap: owahdagriʔ (verify)",
+    "term": "ohwáhdaʔ · sap: owahdagriʔ",
     "tags": [
       "Oral teaching"
     ],
@@ -207,7 +222,7 @@
   {
     "id": "storage",
     "title": "Keeping food through the cold season",
-    "term": "[Cayuga term — confirm with Steve]",
+    "term": "ekwaędahkwaʔ",
     "tags": [
       "Oral teaching",
       "Historical record"
@@ -253,14 +268,14 @@
   {
     "id": "seasons",
     "title": "Two seasons",
-    "term": "warming season: [confirm with Steve] · cold season: [confirm with Steve]",
+    "term": "warming season: gęnhéhneh · cold season: go̱hsréhneh",
     "tags": [
       "Oral teaching"
     ],
     "paragraphs": [
       "The Hodinǫhsǫ́:nih year has two seasons, not four.",
-      "**Warming season** begins when the maple sap runs. Wild strawberries come first, then the planting of the field, the growing season and the harvest.",
-      "**Cold season** is the time of stored food: dried, smoked and cached through the winter.",
+      "**Warming season** (gęnhéhneh) begins when the maple sap runs. Wild strawberries come first, then the planting of the field, the growing season and the harvest.",
+      "**Cold season** (go̱hsréhneh) is the time of stored food: dried, smoked and cached through the winter.",
       "Use the season switch to see the garden change."
     ],
     "sources": [

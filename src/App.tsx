@@ -1,6 +1,8 @@
 import { lazy, Suspense, useCallback, useRef, useState } from 'react'
 import { panelById, type Season } from './content'
-import { Panel, SEASON_LABEL } from './ui/Panel'
+import { Panel, SEASON_LABEL, SEASON_TERM } from './ui/Panel'
+import { Intro } from './ui/Intro'
+import { Term } from './ui/Term'
 
 const Scene = lazy(() => import('./scene/Scene'))
 
@@ -11,6 +13,7 @@ export default function App() {
   const [season, setSeason] = useState<Season>('warming') // what the scene and cards show
   const [want, setWant] = useState<Season>('warming') // what the switch shows; leads `season` during the fade
   const [veil, setVeil] = useState(false)
+  const [entered, setEntered] = useState(false)
   const switchTo = (s: Season) => {
     if (s === want) return
     setWant(s)
@@ -42,7 +45,7 @@ export default function App() {
       <div className="season-switch" role="group" aria-label="Season">
         {(['warming', 'cold'] as const).map((s) => (
           <button key={s} className={s} aria-pressed={want === s} onClick={() => switchTo(s)}>
-            {SEASON_LABEL[s]}
+            <Term text={SEASON_TERM[s]} inButton /> · {SEASON_LABEL[s]}
           </button>
         ))}
       </div>
@@ -51,6 +54,7 @@ export default function App() {
           <Scene season={season} onSelect={select} onMiss={close} />
         </Suspense>
       </div>
+      {!entered && <Intro onDone={() => { setEntered(true); stage.current?.focus() }} />}
       {panel && selected && <Panel panel={panel} season={season} anchor={selected.at} onClose={close} />}
     </>
   )

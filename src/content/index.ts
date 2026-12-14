@@ -9,6 +9,8 @@ export type Panel = {
   sources: string[]
   /** extra paragraphs shown only in that season, and their sources */
   season?: { warming: string[]; cold: string[]; sources: string[] }
+  /** intro only: acknowledgment shown before everything else; lines are [Cayuga, English] */
+  ack?: { lines: string[][]; paragraphs: string[] }
 }
 
 export type Season = 'warming' | 'cold'
