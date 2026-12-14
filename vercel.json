@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/:path*", "has": [{ "type": "host", "value": "gyonhehgoh-site.vercel.app" }], "destination": "https://gyonhehgoh.org/:path*", "permanent": true },
+    { "source": "/:path*", "has": [{ "type": "host", "value": "www.gyonhehgoh.org" }], "destination": "https://gyonhehgoh.org/:path*", "permanent": true }
+  ]
+}
