@@ -45,13 +45,13 @@ const squash = Array.from({ length: 20 }, (_, i) => {
 // Placed beside the edge squash (not inside the field) so the shorter tobacco isn't hidden by corn.
 const tobacco = [0, 1, 3, 5, 7, 9].map((i, k) => {
   const a = (i / 12) * Math.PI * 2 + 0.2 + 0.3 // just past squash i on the edge ring
-  return { x: Math.cos(a) * 5.0, z: Math.sin(a) * 4.5, r: rand(k + 40) * 6, s: 0.9 + rand(k + 41) * 0.25 }
+  return { x: Math.cos(a) * 5.0, z: Math.sin(a) * 4.5, r: rand(k + 40) * 6, s: 1.25 + rand(k + 41) * 0.2 } // ~1.6 m: enlarged so it reads among 2 m corn
 })
 
 
 // Food storage just outside the field on the left, toward the trees (as in the reference image):
-// drying rack (2 m) turned to face the default camera, and baskets of dried corn.
-const rack = [{ x: -6.9, z: 0.9, r: 0.66, s: 1 }]
+// drying rack (2 m) and baskets of dried corn.
+const rack = [{ x: -6.9, z: 0.9, r: Math.PI / 2, s: 1 }] // parallel to the field edge
 const baskets = [
   { x: -6.0, z: 1.9, r: 0.3, s: 1 },
   { x: -6.5, z: 2.5, r: 1.9, s: 0.85 },
@@ -59,9 +59,9 @@ const baskets = [
 ]
 
 // Wild strawberries in low patches along the edge of the soil, leaving a gap beside the storage area.
-const strawberries = Array.from({ length: 44 }, (_, i) => {
-  const a = (i / 44) * Math.PI * 2
-  return { x: Math.cos(a) * 5.95, z: Math.sin(a) * 5.35, r: rand(i + 60) * 6, s: 0.8 + rand(i + 61) * 0.5 }
+const strawberries = Array.from({ length: 30 }, (_, i) => {
+  const a = (i / 30) * Math.PI * 2
+  return { x: Math.cos(a) * 5.95, z: Math.sin(a) * 5.35, r: rand(i + 60) * 6, s: 1.5 + rand(i + 61) * 0.4 } // ~40 cm: enlarged (real ones are ~20 cm) so berries show
 }).filter((p) => Math.hypot(p.x - rack[0].x, p.z - rack[0].z) > 2.4)
 
 // The single mesh in a cleaned model, with its own material copy so hover can tint it.
@@ -123,7 +123,7 @@ export function Clickable({ id, label, marker, onSelect, children }: {
   )
 }
 
-const tobaccoMark = pick(tobacco, -4, 2), squashMark = pick(squash, 0.5, 4), beanMark = pick(beans, 2.5, 2), cornMark = pick(corn, -1.5, -1.5)
+const tobaccoMark = pick(tobacco, -1, 4), squashMark = pick(squash, 0.5, 4), beanMark = pick(beans, 2.5, 2), cornMark = pick(corn, -1.5, -1.5)
 const berryMark = pick(strawberries, 4.5, 4)
 
 type Placed = { x: number; z: number; r: number; s: number }
