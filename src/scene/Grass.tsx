@@ -4,7 +4,7 @@ import { wet } from './Stream'
 import { Color, Float32BufferAttribute, InstancedMesh, MeshStandardMaterial, Object3D, PlaneGeometry } from 'three'
 
 // Instanced grass blades around the field, swaying in the wind (vertex shader patch on a standard material).
-export function Grass({ count }: { count: number }) {
+export function Grass({ count, tint }: { count: number; tint: string }) {
   const ref = useRef<InstancedMesh>(null)
 
   const geometry = useMemo(() => {
@@ -55,6 +55,8 @@ export function Grass({ count }: { count: number }) {
     }
     ref.current!.instanceMatrix.needsUpdate = true
   }, [count])
+
+  useLayoutEffect(() => void material.color.set(tint), [material, tint])
 
   useFrame(({ clock }) => {
     if (material.userData.shader) material.userData.shader.uniforms.uTime.value = clock.elapsedTime

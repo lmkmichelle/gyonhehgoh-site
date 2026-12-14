@@ -8,6 +8,25 @@ const OUT = 'src/content/panels.json'
 const field = (text, name) => text.match(new RegExp(`^- \\*\\*${name}:\\*\\*\\s*(.+)$`, 'm'))?.[1].trim()
 const none = (v) => !v || v === '—'
 
+// "Season variants": paragraphs after **Warming season:** / **Cold season:** up to the next bold label.
+// "(nothing extra)" and other parenthesised notes mean no extra text for that season.
+function seasonVariants(text) {
+  if (!text) return undefined
+  const blocks = text.split(/\n\s*\n/).map((b) => b.replace(/\s*\n\s*/g, ' ').trim())
+  const out = { warming: [], cold: [], sources: [] }
+  let into = null
+  for (const b of blocks) {
+    const label = b.match(/^\*\*(.+?):\*\*\s*(.*)$/)
+    if (label) {
+      const [, name, rest] = label
+      into = name === 'Warming season' ? out.warming : name === 'Cold season' ? out.cold : null
+      if (name.startsWith('Sources')) out.sources.push(`Season text: ${rest}`)
+      if (into && rest && !rest.startsWith('(')) into.push(rest)
+    } else if (into) into.push(b)
+  }
+  return out.warming.length || out.cold.length ? out : undefined
+}
+
 const panels = []
 for (const file of readdirSync(SRC).filter((f) => /^\d+-.+\.md$/.test(f)).sort()) {
   const md = readFileSync(`${SRC}/${file}`, 'utf8')
@@ -28,6 +47,7 @@ for (const file of readdirSync(SRC).filter((f) => /^\d+-.+\.md$/.test(f)).sort()
     tags: none(tags) ? [] : tags.split(' · ').map((t) => t.trim()),
     paragraphs: sections['Panel text'].split(/\n\s*\n/).map((p) => p.replace(/\s*\n\s*/g, ' ')),
     sources: sources.split('\n').filter((l) => l.startsWith('- ')).map((l) => l.slice(2).trim()),
+    season: seasonVariants(sections['Season variants']),
   })
 }
 

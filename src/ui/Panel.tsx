@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { Panel as PanelData } from '../content'
+import type { Panel as PanelData, Season } from '../content'
 import { Inline } from './inline'
 
 function Term({ term }: { term: string }) {
@@ -12,10 +12,13 @@ function Term({ term }: { term: string }) {
 }
 
 const GAP = 28, MARGIN = 16
+export const SEASON_LABEL: Record<Season, string> = { warming: 'Warming season', cold: 'Cold season' }
 
 // Floating card beside the point that was clicked, flipped and clamped so it stays on screen.
 // On phones CSS turns it into a bottom sheet and ignores this position.
-export function Panel({ panel, anchor, onClose }: { panel: PanelData; anchor: { x: number; y: number }; onClose: () => void }) {
+export function Panel({ panel, season, anchor, onClose }: {
+  panel: PanelData; season: Season; anchor: { x: number; y: number }; onClose: () => void
+}) {
   const ref = useRef<HTMLElement>(null)
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
 
@@ -26,7 +29,9 @@ export function Panel({ panel, anchor, onClose }: { panel: PanelData; anchor: { 
     const left = anchor.x + GAP + width < vw - MARGIN ? anchor.x + GAP : Math.max(MARGIN, anchor.x - GAP - width)
     const top = Math.min(Math.max(MARGIN, anchor.y - height / 3), vh - height - MARGIN)
     setPos({ left, top })
-  }, [anchor, panel.id])
+  }, [anchor, panel.id, season])
+  const extra = panel.season?.[season] ?? []
+  const sources = [...panel.sources, ...(extra.length ? panel.season!.sources : [])]
 
   useEffect(() => {
     ref.current?.focus()
@@ -54,11 +59,17 @@ export function Panel({ panel, anchor, onClose }: { panel: PanelData; anchor: { 
         </ul>
       )}
       {panel.paragraphs.map((p, i) => <p key={i}><Inline text={p} /></p>)}
-      {panel.sources.length > 0 && (
+      {extra.length > 0 && (
+        <section className={`season-note ${season}`}>
+          <h3>{SEASON_LABEL[season]}</h3>
+          {extra.map((p, i) => <p key={i}><Inline text={p} /></p>)}
+        </section>
+      )}
+      {sources.length > 0 && (
         <>
           <h3>Sources</h3>
           <ul className="sources">
-            {panel.sources.map((s, i) => <li key={i}><Inline text={s} /></li>)}
+            {sources.map((s, i) => <li key={i}><Inline text={s} /></li>)}
           </ul>
         </>
       )}

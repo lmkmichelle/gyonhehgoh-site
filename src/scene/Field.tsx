@@ -1,7 +1,8 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import type { ThreeEvent } from '@react-three/fiber'
 import { Html, Instances, Instance, useGLTF } from '@react-three/drei'
-import { Color, Mesh, MeshStandardMaterial } from 'three'
+import { Color, CylinderGeometry, Mesh, MeshStandardMaterial } from 'three'
+import type { Season } from '../content'
 
 export type Select = (id: string, at: { x: number; y: number }) => void
 type Vec3 = [number, number, number]
@@ -51,11 +52,17 @@ const tobacco = [0, 1, 3, 5, 7, 9].map((i, k) => {
 
 // Food storage just outside the field on the left, toward the trees (as in the reference image):
 // drying rack (2 m) and baskets of dried corn.
+// Warming season: mostly empty (one rack, one basket). Cold season: full, a second rack and more baskets (15-season-map).
 const rack = [{ x: -6.9, z: 0.9, r: Math.PI / 2, s: 1 }] // parallel to the field edge
-const baskets = [
-  { x: -6.0, z: 1.9, r: 0.3, s: 1 },
+const coldRacks = [...rack, { x: -7.6, z: 3.4, r: Math.PI / 2 + 0.35, s: 0.95 }]
+const baskets = [{ x: -6.0, z: 1.9, r: 0.3, s: 1 }]
+const coldBaskets = [
+  ...baskets,
   { x: -6.5, z: 2.5, r: 1.9, s: 0.85 },
   { x: -7.9, z: 0.1, r: 4.1, s: 0.95 },
+  { x: -6.6, z: 4.3, r: 2.6, s: 0.9 },
+  { x: -8.4, z: 2.2, r: 5.2, s: 1 },
+  { x: -6.2, z: -0.3, r: 0.9, s: 0.8 },
 ]
 
 // Wild strawberries in low patches along the edge of the soil, leaving a gap beside the storage area.
@@ -139,7 +146,43 @@ function Planted({ url, items, hover }: { url: string; items: Placed[]; hover: b
   )
 }
 
-export function Field({ onSelect }: { onSelect: Select }) {
+// Cold season: the field is left with cut stalks (01-corn) — a short stub on every grid point, some stalks knocked flat.
+const stubs = stalks.map((c, i) => ({ ...c, h: 0.25 + rand(i + 200) * 0.25, tx: (rand(i + 201) - 0.5) * 0.3, tz: (rand(i + 202) - 0.5) * 0.3 }))
+const fallen = stalks.filter((_, i) => i % 5 === 0).map((c, i) => ({ ...c, a: rand(i + 300) * Math.PI * 2 }))
+const stalkGeo = new CylinderGeometry(0.022, 0.04, 1, 7).translate(0, 0.5, 0)
+const stalkMat = new MeshStandardMaterial({ color: '#7d6a4a', roughness: 0.95 })
+
+function Stubble({ hover }: { hover: boolean }) {
+  stalkMat.emissive = hover ? HOVER : BLACK
+  return (
+    <>
+      <Instances limit={stubs.length} geometry={stalkGeo} material={stalkMat} castShadow receiveShadow>
+        {stubs.map((c, i) => <Instance key={i} position={[c.x, 0, c.z]} rotation={[c.tx, c.r, c.tz]} scale={[1, c.h, 1]} />)}
+      </Instances>
+      <Instances limit={fallen.length} geometry={stalkGeo} material={stalkMat} castShadow receiveShadow>
+        {fallen.map((c, i) => <Instance key={i} position={[c.x, 0.03, c.z]} rotation={[Math.PI / 2 - 0.08, 0, c.a]} scale={[0.8, 0.9, 0.8]} />)}
+      </Instances>
+    </>
+  )
+}
+
+export function Field({ season, onSelect }: { season: Season; onSelect: Select }) {
+  if (season === 'cold')
+    return (
+      <>
+        <Clickable id="corn" label="Corn" marker={[cornMark.x, 0.9, cornMark.z]} onSelect={onSelect}>
+          {(hover) => <Stubble hover={hover} />}
+        </Clickable>
+        <Clickable id="storage" label="Food storage" marker={[rack[0].x, 1.3, rack[0].z]} onSelect={onSelect}>
+          {(hover) => (
+            <>
+              <Planted url="/models/drying-rack.glb" items={coldRacks} hover={hover} />
+              <Planted url="/models/basket.glb" items={coldBaskets} hover={hover} />
+            </>
+          )}
+        </Clickable>
+      </>
+    )
   return (
     <>
       <Clickable id="corn" label="Corn" marker={[cornMark.x, cornMark.s * 2 + 0.25, cornMark.z]} onSelect={onSelect}>

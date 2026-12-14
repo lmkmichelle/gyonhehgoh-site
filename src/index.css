@@ -71,3 +71,30 @@ html, body, #root { margin: 0; height: 100%; }
 @media (max-width: 700px) {
   .panel { left: 0 !important; top: auto !important; bottom: 0; width: 100%; max-height: 60%; border-radius: 14px 14px 0 0; }
 }
+
+/* Season switch: two-state toggle, top right, same glass-and-gold look as the panel */
+.season-switch {
+  position: fixed; top: 20px; right: 20px; z-index: 15; display: flex; padding: 4px; gap: 4px;
+  background: rgb(20 16 10 / 0.7); border: 1px solid rgb(232 199 122 / 0.45); border-radius: 999px;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.season-switch button {
+  font: inherit; font-size: 0.95rem; font-variant: small-caps; letter-spacing: 0.06em; cursor: pointer;
+  padding: 0.35rem 0.95rem; border: 0; border-radius: 999px; background: transparent; color: rgb(245 233 206 / 0.75);
+  transition: background 0.25s, color 0.25s;
+}
+.season-switch button:hover { color: #fff; }
+.season-switch button:focus-visible { outline: 2px solid #e8c77a; outline-offset: 2px; }
+.season-switch button[aria-pressed='true'].warming { background: linear-gradient(#e8b86a, #c98a3a); color: #2a1a08; }
+.season-switch button[aria-pressed='true'].cold { background: linear-gradient(#cfd9e4, #94a7ba); color: #18222c; }
+
+/* Season paragraph inside a panel */
+.season-note { margin-top: 1rem; padding: 0.1rem 0.9rem 0.2rem; border-left: 3px solid var(--gold); background: rgb(232 199 122 / 0.07); border-radius: 0 6px 6px 0; }
+.season-note.cold { border-left-color: #a9bccf; background: rgb(169 188 207 / 0.08); }
+.season-note h3 { border-top: 0; padding-top: 0; margin-top: 0.6rem; }
+.season-note.cold h3 { color: #c3d2e0; }
+
+@media (max-width: 700px) {
+  .season-switch { top: auto; bottom: 16px; right: 50%; transform: translateX(50%); }
+  .season-switch button { font-size: 0.85rem; padding: 0.3rem 0.7rem; }
+}

@@ -9,7 +9,7 @@ const SIZE = 900
 const meadow = [new Color('#55612a'), new Color('#6f7434'), new Color('#867c42')] // green → yellow-green → dry
 const woods = new Color('#34422a')
 
-export function Terrain() {
+export function Terrain({ tint }: { tint: string }) {
   const geometry = useMemo(() => {
     const g = new PlaneGeometry(SIZE, SIZE, 220, 220).rotateX(-Math.PI / 2)
     const pos = g.attributes.position
@@ -33,7 +33,7 @@ export function Terrain() {
 
   return (
     <mesh geometry={geometry} receiveShadow>
-      <meshStandardMaterial vertexColors roughness={1} />
+      <meshStandardMaterial vertexColors color={tint} roughness={1} />
     </mesh>
   )
 }

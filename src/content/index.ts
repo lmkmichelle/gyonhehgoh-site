@@ -7,7 +7,11 @@ export type Panel = {
   tags: string[]
   paragraphs: string[]
   sources: string[]
+  /** extra paragraphs shown only in that season, and their sources */
+  season?: { warming: string[]; cold: string[]; sources: string[] }
 }
+
+export type Season = 'warming' | 'cold'
 
 export const panels: Panel[] = data
 export const panelById = (id: string) => panels.find((p) => p.id === id)

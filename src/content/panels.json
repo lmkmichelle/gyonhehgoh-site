@@ -37,7 +37,19 @@
       "Kernel yield, support for beans: Mt. Pleasant (2006), pp. 534–535.",
       "\"exactness\": Ensign D. Gookin, in Cook (1887), p. 105.",
       "Identity and seed saving: Mt. Pleasant (n.d.), lecture series."
-    ]
+    ],
+    "season": {
+      "warming": [
+        "Corn grows through the warming season. As the plants grow, the soil is hoed and hilled up around them, the first time when the corn is about a hand-span high and the last when it is knee high. In late summer the first ears can be eaten as green corn."
+      ],
+      "cold": [
+        "After the harvest, the ears are husked together at communal husking bees. The husks are braided so the ears hang in long strings to dry, from racks and under the eaves. Dried corn is hung inside or shelled into bark barrels. Early European visitors reported harvests big enough to last three or four years.",
+        "The field is left with cut stalks until the sap runs again."
+      ],
+      "sources": [
+        "Season text: Warming: Parker (1910), pp. 29–31. Cold: Parker (1910), pp. 31–35."
+      ]
+    }
   },
   {
     "id": "beans",
@@ -53,7 +65,16 @@
     ],
     "sources": [
       "Mt. Pleasant (2006), p. 535."
-    ]
+    ],
+    "season": {
+      "warming": [],
+      "cold": [
+        "Beans are left to dry before they are picked. Dried beans keep all through the cold season and go into soups and other winter dishes."
+      ],
+      "sources": [
+        "Season text: Parker (1910), p. 90."
+      ]
+    }
   },
   {
     "id": "squash",
@@ -73,7 +94,16 @@
       "Weed shading: Mt. Pleasant (2006), pp. 535–536.",
       "Insects: Stephen Henhawk, personal communication, December 2026.",
       "1779: Thomas Grant, in Cook (1887), p. 143."
-    ]
+    ],
+    "season": {
+      "warming": [],
+      "cold": [
+        "Pumpkins and squash are eaten through the cold season. To make them last, squash is cut into spirals or thin slices and dried on racks. Whole pumpkins can be stored in underground pits lined with bark."
+      ],
+      "sources": [
+        "Season text: Parker (1910), pp. 34–35, 90–91."
+      ]
+    }
   },
   {
     "id": "tobacco",
@@ -108,7 +138,16 @@
     "sources": [
       "Stephen Henhawk, personal communication, December 2026.",
       "Creation Story: Hill (2017), ch. 1."
-    ]
+    ],
+    "season": {
+      "warming": [
+        "Parker (1910) also recorded wild strawberries as \"the first fruit of the year,\" a fruit that people give thanks for."
+      ],
+      "cold": [],
+      "sources": [
+        "Season text: Parker (1910), p. 98."
+      ]
+    }
   },
   {
     "id": "maple",
@@ -123,7 +162,18 @@
     ],
     "sources": [
       "Stephen Henhawk, personal communication, December 2026."
-    ]
+    ],
+    "season": {
+      "warming": [
+        "The maple's \"returning and rising sap\" marks the new year. Trees are tapped with a slanting cut and a flat stick, and the sap runs into bark tubs. People drink it fresh and boil it into syrup and sugar."
+      ],
+      "cold": [
+        "The maple stands bare through the cold season. When the sap begins to rise again, the warming season and the new year begin."
+      ],
+      "sources": [
+        "Season text: Parker (1910), pp. 102–103; Stephen Henhawk, personal communication, December 2026."
+      ]
+    }
   },
   {
     "id": "forest-edge",
@@ -141,7 +191,18 @@
     "sources": [
       "Gathered foods, animals: Stephen Henhawk, personal communication, December 2026.",
       "Fish enclosures: George Grant's journal, as described in Cook (1887), p. 143."
-    ]
+    ],
+    "season": {
+      "warming": [
+        "In spring, young wild greens such as wild asparagus, poke and milkweed are gathered and cooked while they are still small. Berries are picked as they ripen, and many are dried. Nut season is remembered as \"one of the happiest periods of the year\": hickory nuts, butternuts and acorns are gathered and stored."
+      ],
+      "cold": [
+        "In the cold season, the foods gathered earlier keep people fed. Nuts are stored, and oil is skimmed from boiled hickory nuts and butternuts. Dried berries are soaked, warmed and sweetened with maple sugar."
+      ],
+      "sources": [
+        "Season text: Parker (1910), pp. 93, 97–101."
+      ]
+    }
   },
   {
     "id": "storage",
@@ -158,7 +219,18 @@
     "sources": [
       "Preservation methods: Stephen Henhawk, personal communication, December 2026.",
       "1779: Cook (1887), p. 6."
-    ]
+    ],
+    "season": {
+      "warming": [
+        "In the warming season the drying racks and storage are mostly empty. They fill as each crop and gathered food comes in."
+      ],
+      "cold": [
+        "This is the season of stored food. Braided corn hangs from poles inside the houses. Shelled corn fills bark barrels. Squash dries in spirals on racks. Pumpkins and fruit are kept in underground pits lined with bark, and dried berries, beans and nuts wait to be cooked."
+      ],
+      "sources": [
+        "Season text: Parker (1910), pp. 34–35, 90–91, 97–99; Stephen Henhawk, personal communication, December 2026."
+      ]
+    }
   },
   {
     "id": "who-did-the-work",
