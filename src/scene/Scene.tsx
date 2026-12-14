@@ -1,22 +1,37 @@
 import { Suspense } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { Environment, OrbitControls, Sky } from '@react-three/drei'
+import { Environment, OrbitControls, Sky, useGLTF } from '@react-three/drei'
 import { Bloom, BrightnessContrast, EffectComposer, HueSaturation, N8AO, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing'
 import { ToneMappingMode } from 'postprocessing'
 import { NoToneMapping } from 'three'
-import { Field } from './Field'
+import { Field, type Select } from './Field'
 import { Grass } from './Grass'
 import { Treeline } from './Treeline'
 
 // Low golden-hour sun to the right and slightly behind the default view: plants get warm side light and long shadows, like the reference image.
 const SUN: [number, number, number] = [30, 8, -6]
 const HAZE = '#c99a62'
+// Every model, loaded together: plants appear in one go, and nothing re-suspends after the markers mount.
+const MODELS = ['corn', 'squash', 'tobacco', 'maple', 'nut-tree'].map((m) => `/models/${m}.glb`)
+MODELS.forEach((url) => useGLTF.preload(url))
+
+function Garden({ onSelect }: { onSelect: Select }) {
+  useGLTF(MODELS)
+  return (
+    <>
+      <Treeline onSelect={onSelect} />
+      <Field onSelect={onSelect} />
+    </>
+  )
+}
+
 const phone = typeof window !== 'undefined' && window.matchMedia('(max-width: 700px)').matches
 
-export default function Scene({ onSelect }: { onSelect: (id: string) => void }) {
+export default function Scene({ onSelect, onMiss }: { onSelect: Select; onMiss: () => void }) {
   return (
     <Canvas
       shadows="soft"
+      onPointerMissed={onMiss}
       dpr={[1, phone ? 1.5 : 2]}
       camera={{ position: [7, 3.2, 9], fov: 40 }}
       // tone mapping happens once, in the post-processing stack below
@@ -56,8 +71,7 @@ export default function Scene({ onSelect }: { onSelect: (id: string) => void }) 
 
       <Grass count={phone ? 9000 : 28000} />
       <Suspense fallback={null}>
-        <Treeline onSelect={onSelect} />
-        <Field onSelect={onSelect} />
+        <Garden onSelect={onSelect} />
       </Suspense>
 
       <OrbitControls makeDefault target={[0, 1, 0]} minDistance={4} maxDistance={24} maxPolarAngle={1.45} enableDamping />

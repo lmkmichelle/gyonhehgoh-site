@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Panel as PanelData } from '../content'
 import { Inline } from './inline'
 
@@ -11,8 +11,22 @@ function Term({ term }: { term: string }) {
   )
 }
 
-export function Panel({ panel, onClose }: { panel: PanelData; onClose: () => void }) {
+const GAP = 28, MARGIN = 16
+
+// Floating card beside the point that was clicked, flipped and clamped so it stays on screen.
+// On phones CSS turns it into a bottom sheet and ignores this position.
+export function Panel({ panel, anchor, onClose }: { panel: PanelData; anchor: { x: number; y: number }; onClose: () => void }) {
   const ref = useRef<HTMLElement>(null)
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
+
+  useLayoutEffect(() => {
+    // offset* ignores the pop-in scale animation, unlike getBoundingClientRect
+    const { offsetWidth: width, offsetHeight: height } = ref.current!
+    const vw = window.innerWidth, vh = window.innerHeight
+    const left = anchor.x + GAP + width < vw - MARGIN ? anchor.x + GAP : Math.max(MARGIN, anchor.x - GAP - width)
+    const top = Math.min(Math.max(MARGIN, anchor.y - height / 3), vh - height - MARGIN)
+    setPos({ left, top })
+  }, [anchor, panel.id])
 
   useEffect(() => {
     ref.current?.focus()
@@ -22,7 +36,15 @@ export function Panel({ panel, onClose }: { panel: PanelData; onClose: () => voi
   }, [panel.id, onClose])
 
   return (
-    <aside className="panel" role="dialog" aria-labelledby="panel-title" tabIndex={-1} ref={ref}>
+    <aside
+      className="panel"
+      role="dialog"
+      aria-labelledby="panel-title"
+      tabIndex={-1}
+      ref={ref}
+      key={panel.id}
+      style={pos ? { left: pos.left, top: pos.top } : { visibility: 'hidden' }}
+    >
       <button className="close" onClick={onClose} aria-label="Close panel">×</button>
       <h2 id="panel-title">{panel.title}</h2>
       {panel.term && <p className="term"><Term term={panel.term} /></p>}

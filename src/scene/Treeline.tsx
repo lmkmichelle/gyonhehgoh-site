@@ -1,5 +1,5 @@
-import { Instance, Instances, useGLTF } from '@react-three/drei'
-import { BLACK, Clickable, HOVER, useModel } from './Field'
+import { Instance, Instances } from '@react-three/drei'
+import { BLACK, Clickable, HOVER, pick, useModel, type Select } from './Field'
 
 // Forest edge behind the field: maples (14 m) mixed with nut trees (16 m), every third tree a nut tree.
 const rand = (i: number) => {
@@ -12,17 +12,17 @@ const trees = Array.from({ length: 44 }, (_, i) => {
   return { x: Math.cos(a) * r, z: Math.sin(a) * r, s: 0.7 + rand(i + 3) * 0.45, ry: rand(i + 5) * Math.PI * 2 }
 })
 
-useGLTF.preload('/models/maple.glb')
-useGLTF.preload('/models/nut-tree.glb')
 const maples = trees.filter((_, i) => i % 3 !== 1)
 const nuts = trees.filter((_, i) => i % 3 === 1)
 
-export function Treeline({ onSelect }: { onSelect: (id: string) => void }) {
+const mapleMark = pick(maples, -7, -19), nutMark = pick(nuts, 7, -19)
+
+export function Treeline({ onSelect }: { onSelect: Select }) {
   const maple = useModel('/models/maple.glb')
   const nut = useModel('/models/nut-tree.glb')
   return (
     <>
-      <Clickable id="maple" label="Maple" onSelect={onSelect}>
+      <Clickable id="maple" label="Maple" marker={[mapleMark.x, 3.5, mapleMark.z]} onSelect={onSelect}>
         {(hover) => {
           maple.material.emissive = hover ? HOVER : BLACK
           return (
@@ -32,7 +32,7 @@ export function Treeline({ onSelect }: { onSelect: (id: string) => void }) {
           )
         }}
       </Clickable>
-      <Clickable id="forest-edge" label="Nut trees" onSelect={onSelect}>
+      <Clickable id="forest-edge" label="Nut trees" marker={[nutMark.x, 3.5, nutMark.z]} onSelect={onSelect}>
         {(hover) => {
           nut.material.emissive = hover ? HOVER : BLACK
           return (
