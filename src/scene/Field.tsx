@@ -56,6 +56,22 @@ const tobacco = [0, 1, 3, 5, 7, 9].map((i, k) => {
 const rack = [{ x: -6.9, z: 0.9, r: Math.PI / 2, s: 1 }] // parallel to the field edge
 const coldRacks = [...rack, { x: -7.6, z: 3.4, r: Math.PI / 2 + 0.35, s: 0.95 }]
 const baskets = [{ x: -6.0, z: 1.9, r: 0.3, s: 1 }]
+// Squash dries in spirals on racks (08-storage): strings of rings on a pole, hung between two posts.
+const spirals = { x: -8.9, z: -1.4, r: Math.PI / 2 }
+const postMat = new MeshStandardMaterial({ color: '#5d4a35', roughness: 0.95 })
+const postGeo = new CylinderGeometry(0.035, 0.045, 1.9, 7).translate(0, 0.95, 0)
+
+function SquashSpirals({ hover }: { hover: boolean }) {
+  postMat.emissive = hover ? HOVER : BLACK
+  return (
+    <group position={[spirals.x, 0, spirals.z]} rotation-y={spirals.r}>
+      {[-0.74, 0.74].map((x) => <mesh key={x} geometry={postGeo} material={postMat} position-x={x} castShadow receiveShadow />)}
+      {/* model is 1.25 m tall with its pole at the top: lift it so the pole rests at the post tops */}
+      <Planted url="/models/squash-spirals.glb" items={[{ x: 0, z: 0, r: 0, s: 1, y: 0.62 }]} hover={hover} />
+    </group>
+  )
+}
+
 const coldBaskets = [
   ...baskets,
   { x: -6.5, z: 2.5, r: 1.9, s: 0.85 },
@@ -138,7 +154,7 @@ export function Clickable({ id, label, marker, hidden, onSelect, children }: {
 const tobaccoMark = pick(tobacco, -1, 4), squashMark = pick(squash, 0.5, 4), beanMark = pick(beans, 2.5, 2), cornMark = pick(corn, -1.5, -1.5)
 const berryMark = pick(strawberries, 4.5, 4)
 
-type Placed = { x: number; z: number; r: number; s: number }
+type Placed = { x: number; z: number; r: number; s: number; y?: number }
 
 // One model instanced at every placement; tinted while its group is hovered.
 function Planted({ url, items, hover }: { url: string; items: Placed[]; hover: boolean }) {
@@ -146,7 +162,7 @@ function Planted({ url, items, hover }: { url: string; items: Placed[]; hover: b
   material.emissive = hover ? HOVER : BLACK
   return (
     <Instances limit={items.length} geometry={geometry} material={material} castShadow receiveShadow>
-      {items.map((p, i) => <Instance key={i} position={[p.x, 0, p.z]} rotation={[0, p.r, 0]} scale={p.s} />)}
+      {items.map((p, i) => <Instance key={i} position={[p.x, p.y ?? 0, p.z]} rotation={[0, p.r, 0]} scale={p.s} />)}
     </Instances>
   )
 }
@@ -195,6 +211,7 @@ export function Field({ season, onSelect }: { season: Season; onSelect: Select }
           <>
             <Planted url="/models/drying-rack.glb" items={cold ? coldRacks : rack} hover={hover} />
             <Planted url="/models/basket.glb" items={cold ? coldBaskets : baskets} hover={hover} />
+            {cold && <SquashSpirals hover={hover} />}
           </>
         )}
       </Clickable>
