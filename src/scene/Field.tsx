@@ -89,10 +89,13 @@ export const HOVER = new Color('#3a2a08')
 export const BLACK = new Color('#000')
 
 // Glowing marker that shows a plant can be clicked. A real <button>, so keyboard and screen readers reach it too.
-function Hotspot({ position, label, onPress }: { position: Vec3; label: string; onPress: (at: { x: number; y: number }) => void }) {
+function Hotspot({ position, label, hidden, onPress }: {
+  position: Vec3; label: string; hidden?: boolean; onPress: (at: { x: number; y: number }) => void
+}) {
   return (
     <Html position={position} center zIndexRange={[10, 0]}>
       <button
+        hidden={hidden}
         className="hotspot"
         aria-label={`Learn about ${label}`}
         // stop here so the 3D scene underneath doesn't also receive this click
@@ -110,8 +113,9 @@ function Hotspot({ position, label, onPress }: { position: Vec3; label: string; 
   )
 }
 
-export function Clickable({ id, label, marker, onSelect, children }: {
-  id: string; label: string; marker: Vec3; onSelect: Select; children: (hover: boolean) => ReactNode
+// hidden: out of season. Stays mounted (unmounting drei <Html> mid-render throws), but is invisible and not clickable.
+export function Clickable({ id, label, marker, hidden, onSelect, children }: {
+  id: string; label: string; marker: Vec3; hidden?: boolean; onSelect: Select; children: (hover: boolean) => ReactNode
 }) {
   const [hover, setHover] = useState(false)
   const over = (e: ThreeEvent<PointerEvent>) => { e.stopPropagation(); setHover(true); document.body.style.cursor = 'pointer' }
@@ -120,12 +124,13 @@ export function Clickable({ id, label, marker, onSelect, children }: {
     <group
       name={id}
       userData={{ label }}
-      onPointerOver={over}
-      onPointerOut={out}
-      onClick={(e) => { e.stopPropagation(); onSelect(id, { x: e.nativeEvent.clientX, y: e.nativeEvent.clientY }) }}
+      visible={!hidden}
+      onPointerOver={hidden ? undefined : over}
+      onPointerOut={hidden ? undefined : out}
+      onClick={hidden ? undefined : (e) => { e.stopPropagation(); onSelect(id, { x: e.nativeEvent.clientX, y: e.nativeEvent.clientY }) }}
     >
-      {children(hover)}
-      <Hotspot position={marker} label={label} onPress={(at) => onSelect(id, at)} />
+      {!hidden && children(hover)}
+      <Hotspot position={marker} label={label} hidden={hidden} onPress={(at) => onSelect(id, at)} />
     </group>
   )
 }
@@ -167,44 +172,29 @@ function Stubble({ hover }: { hover: boolean }) {
 }
 
 export function Field({ season, onSelect }: { season: Season; onSelect: Select }) {
-  if (season === 'cold')
-    return (
-      <>
-        <Clickable id="corn" label="Corn" marker={[cornMark.x, 0.9, cornMark.z]} onSelect={onSelect}>
-          {(hover) => <Stubble hover={hover} />}
-        </Clickable>
-        <Clickable id="storage" label="Food storage" marker={[rack[0].x, 1.3, rack[0].z]} onSelect={onSelect}>
-          {(hover) => (
-            <>
-              <Planted url="/models/drying-rack.glb" items={coldRacks} hover={hover} />
-              <Planted url="/models/basket.glb" items={coldBaskets} hover={hover} />
-            </>
-          )}
-        </Clickable>
-      </>
-    )
+  const cold = season === 'cold' // what shows in which season: research/site-copy/15-season-map.md
   return (
     <>
-      <Clickable id="corn" label="Corn" marker={[cornMark.x, cornMark.s * 2 + 0.25, cornMark.z]} onSelect={onSelect}>
-        {(hover) => <Planted url="/models/corn.glb" items={corn} hover={hover} />}
+      <Clickable id="corn" label="Corn" marker={[cornMark.x, cold ? 0.9 : cornMark.s * 2 + 0.25, cornMark.z]} onSelect={onSelect}>
+        {(hover) => cold ? <Stubble hover={hover} /> : <Planted url="/models/corn.glb" items={corn} hover={hover} />}
       </Clickable>
-      <Clickable id="beans" label="Beans" marker={[beanMark.x, beanMark.s * 0.9, beanMark.z]} onSelect={onSelect}>
+      <Clickable id="beans" label="Beans" hidden={cold} marker={[beanMark.x, beanMark.s * 0.9, beanMark.z]} onSelect={onSelect}>
         {(hover) => <Planted url="/models/corn-bean.glb" items={beans} hover={hover} />}
       </Clickable>
-      <Clickable id="squash" label="Squash" marker={[squashMark.x, 0.85, squashMark.z]} onSelect={onSelect}>
+      <Clickable id="squash" label="Squash" hidden={cold} marker={[squashMark.x, 0.85, squashMark.z]} onSelect={onSelect}>
         {(hover) => <Planted url="/models/squash.glb" items={squash} hover={hover} />}
       </Clickable>
-      <Clickable id="tobacco" label="Tobacco" marker={[tobaccoMark.x, tobaccoMark.s * 1.2 + 0.2, tobaccoMark.z]} onSelect={onSelect}>
+      <Clickable id="tobacco" label="Tobacco" hidden={cold} marker={[tobaccoMark.x, tobaccoMark.s * 1.2 + 0.2, tobaccoMark.z]} onSelect={onSelect}>
         {(hover) => <Planted url="/models/tobacco.glb" items={tobacco} hover={hover} />}
       </Clickable>
-      <Clickable id="strawberries" label="Wild strawberries" marker={[berryMark.x, 0.45, berryMark.z]} onSelect={onSelect}>
+      <Clickable id="strawberries" label="Wild strawberries" hidden={cold} marker={[berryMark.x, 0.45, berryMark.z]} onSelect={onSelect}>
         {(hover) => <Planted url="/models/strawberry.glb" items={strawberries} hover={hover} />}
       </Clickable>
       <Clickable id="storage" label="Food storage" marker={[rack[0].x, 1.3, rack[0].z]} onSelect={onSelect}>
         {(hover) => (
           <>
-            <Planted url="/models/drying-rack.glb" items={rack} hover={hover} />
-            <Planted url="/models/basket.glb" items={baskets} hover={hover} />
+            <Planted url="/models/drying-rack.glb" items={cold ? coldRacks : rack} hover={hover} />
+            <Planted url="/models/basket.glb" items={cold ? coldBaskets : baskets} hover={hover} />
           </>
         )}
       </Clickable>

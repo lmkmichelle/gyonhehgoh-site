@@ -20,14 +20,14 @@ const LOOK = {
   cold: { sun: '#ffd6b0', sunI: 2.6, sky: '#c9d4e2', skyI: 0.45, haze: '#c9c8c3', ground: '#d9c49c', soil: '#5e4630', turbidity: 10, rayleigh: 1.2 },
 }
 // Every model, loaded together: plants appear in one go, and nothing re-suspends after the markers mount.
-const MODELS = ['corn', 'corn-bean', 'squash', 'tobacco', 'strawberry', 'drying-rack', 'basket', 'maple', 'nut-tree'].map((m) => `/models/${m}.glb`)
+const MODELS = ['corn', 'corn-bean', 'squash', 'tobacco', 'strawberry', 'drying-rack', 'basket', 'maple', 'nut-tree', 'maple-bare'].map((m) => `/models/${m}.glb`)
 MODELS.forEach((url) => useGLTF.preload(url))
 
 function Garden({ season, onSelect }: { season: Season; onSelect: Select }) {
   useGLTF(MODELS)
   return (
     <>
-      <Treeline onSelect={onSelect} />
+      <Treeline season={season} onSelect={onSelect} />
       <Field season={season} onSelect={onSelect} />
       <Stream onSelect={onSelect} />
     </>

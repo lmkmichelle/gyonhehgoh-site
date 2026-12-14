@@ -44,6 +44,7 @@ html, body, #root { margin: 0; height: 100%; }
 .panel .close:hover, .panel .close:focus-visible { background: rgb(232 199 122 / 0.15); }
 
 /* Glowing interaction markers */
+.hotspot[hidden] { display: none; }
 .hotspot {
   position: relative; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
   background: radial-gradient(circle, #fffbe8 0 30%, #f5d27a 45%, rgb(245 210 122 / 0) 72%);

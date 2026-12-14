@@ -1,4 +1,5 @@
 import { Instance, Instances } from '@react-three/drei'
+import type { Season } from '../content'
 import { wet } from './Stream'
 import { BLACK, Clickable, HOVER, pick, useModel, type Select } from './Field'
 
@@ -26,9 +27,14 @@ const nuts = [...inner.nuts, ...outer.filter((t, i) => i % 3 === 1 && dry(t))]
 
 const mapleMark = pick(inner.maples, -7, -19), nutMark = pick(inner.nuts, 7, -19)
 
-export function Treeline({ onSelect }: { onSelect: Select }) {
-  const maple = useModel('/models/maple.glb')
-  const nut = useModel('/models/nut-tree.glb')
+// Cold season: bare trees. shortcut: nut-tree-bare.glb from Meshy has no crown (a bare pole), so nut-tree slots
+// use the bare maple too; switch to '/models/nut-tree-bare.glb' once a regenerated one has branches.
+const BARE = { maple: '/models/maple-bare.glb', nut: '/models/maple-bare.glb' }
+
+export function Treeline({ season, onSelect }: { season: Season; onSelect: Select }) {
+  const cold = season === 'cold'
+  const maple = useModel(cold ? BARE.maple : '/models/maple.glb')
+  const nut = useModel(cold ? BARE.nut : '/models/nut-tree.glb')
   return (
     <>
       <Clickable id="maple" label="Maple" marker={[mapleMark.x, 3.5, mapleMark.z]} onSelect={onSelect}>
