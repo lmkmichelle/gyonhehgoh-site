@@ -33,9 +33,8 @@ const tubs = [...inner.maples].sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(
 
 const mapleMark = pick(inner.maples, -7, -19), nutMark = pick(inner.nuts, 7, -19)
 
-// Cold season: bare trees. shortcut: nut-tree-bare.glb from Meshy has no crown (a bare pole), so nut-tree slots
-// use the bare maple too; switch to '/models/nut-tree-bare.glb' once a regenerated one has branches.
-const BARE = { maple: '/models/maple-bare.glb', nut: '/models/maple-bare.glb' }
+// Cold season: bare trees.
+const BARE = { maple: '/models/maple-bare.glb', nut: '/models/nut-tree-bare.glb' }
 
 export function Treeline({ season, onSelect }: { season: Season; onSelect: Select }) {
   const cold = season === 'cold'
