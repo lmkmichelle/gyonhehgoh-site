@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useRef, useState } from 'react'
 import { panelById, type Season } from './content'
 import { Panel, SEASON_LABEL, SEASON_TERM } from './ui/Panel'
 import { Intro } from './ui/Intro'
+import { Menu } from './ui/Menu'
 import { Term } from './ui/Term'
 
 const Scene = lazy(() => import('./scene/Scene'))
@@ -42,6 +43,7 @@ export default function App() {
         <h1>Gyǫnhéhgǫh</h1>
         <p>“our sustenance” — click a glowing marker to learn more.</p>
       </header>
+      <Menu onOpen={select} onIntro={() => { setSelected(null); setEntered(false) }} />
       <div className="season-switch" role="group" aria-label="Season">
         {(['warming', 'cold'] as const).map((s) => (
           <button key={s} className={s} aria-pressed={want === s} onClick={() => switchTo(s)}>

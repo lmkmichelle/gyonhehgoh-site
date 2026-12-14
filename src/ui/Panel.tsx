@@ -37,6 +37,7 @@ export function Panel({ panel, season, anchor, onClose }: {
   return (
     <aside
       className="panel"
+      data-id={panel.id}
       role="dialog"
       aria-labelledby="panel-title"
       tabIndex={-1}

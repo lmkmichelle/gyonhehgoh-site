@@ -324,9 +324,28 @@
     "term": null,
     "tags": [],
     "paragraphs": [
-      "This website was created by Michelle [last name] for Cayuga Language & Culture (LING 3342) at Cornell University, Fall 2026.",
+      "This website was created by Michelle Mercer for Cayuga Language & Culture (LING 3342) at Cornell University, Fall 2026.",
       "Much of what you see here comes from the teaching of **Stephen Henhawk, Gayogo̱hó:nǫʔ, Wolf Clan**. Nya:węh to him, and to Professor John Whitman and Kory Wibberly. Gayogo̱hó:nǫʔ terms come from course materials and the Ohwęjagehka: Haʔdegaenage: online dictionary.",
       "Each panel is tagged by the kind of knowledge behind it: **oral teaching**, **historical record**, **agronomic research**, or **Creation Story**. Where oral teaching and published sources differ, the oral teaching is shown first."
+    ],
+    "sources": []
+  },
+  {
+    "id": "references",
+    "title": "References",
+    "term": null,
+    "tags": [],
+    "paragraphs": [
+      "Cook, F. (Ed.). (1887). *Journals of the military expedition of Major General John Sullivan against the Six Nations of Indians in 1779; with records of centennial celebrations*. Knapp, Peck & Thomson.",
+      "Henhawk, S., Wibberly, K., & Whitman, J. (2026, October 20). *Gyǫnhéhgǫh: Our sustenance* [Lecture slides]. Department of Linguistics, Cornell University.",
+      "Henhawk, S., & Whitman, J. (2026, November 2). *Hodinohso:nih ecological knowledge, part 2* [Lecture slides]. Department of Linguistics, Cornell University.",
+      "Hill, S. M. (2017). *The clay we are made of: Haudenosaunee land tenure on the Grand River*. University of Manitoba Press.",
+      "Mt. Pleasant, J. (2006). The science behind the Three Sisters mound system: An agronomic assessment of an indigenous agricultural system in the Northeast. In J. E. Staller, R. H. Tykot, & B. F. Benz (Eds.), *Histories of maize: Multidisciplinary approaches to the prehistory, linguistics, biogeography, domestication, and evolution of maize* (pp. 529–537). Academic Press.",
+      "Mt. Pleasant, J. (n.d.). *First peoples, first crops: Iroquois agriculture, past and present* [Video lecture series]. Cornell University.",
+      "Ohwęjagehka: Haʔdegaenage:. (2022). *Cayuga language* [Online dictionary]. https://www.ohwejagehka.com/cayuga/",
+      "Parker, A. C. (1910). *Iroquois uses of maize and other food plants* (New York State Museum Bulletin No. 144). University of the State of New York.",
+      "Williams, K. P. (2018). *Kayanerenkó:wa: The Great Law of Peace*. University of Manitoba Press.",
+      "Note: Stephen Henhawk's teaching is cited in text as a personal communication (APA does not list personal communications in the references)."
     ],
     "sources": []
   }

@@ -71,7 +71,13 @@ for (const file of readdirSync(SRC).filter((f) => /^\d+-.+\.md$/.test(f)).sort()
       return [s.slice(0, nl).trim(), s.slice(nl + 1).trim()]
     }),
   )
-  if (!sections['Panel text']) continue // e.g. 14-references: handled in step 4
+  if (/-references\.md$/.test(file)) {
+    // References page: every paragraph after the title is one APA entry (the last is a note on personal communications).
+    const body = md.replace(/^# .+\n/, '').trim()
+    panels.push({ id: 'references', title: 'References', term: null, tags: [], paragraphs: body.split(/\n\s*\n/).map(join), sources: [] })
+    continue
+  }
+  if (!sections['Panel text']) continue
   const sources = Object.entries(sections).find(([k]) => k.startsWith('Sources'))?.[1] ?? ''
   const term = field(md, 'Cayuga term')
   const tags = field(md, 'Evidence tags')
