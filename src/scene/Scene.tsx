@@ -7,11 +7,13 @@ import { NoToneMapping } from 'three'
 import { Field, type Select } from './Field'
 import { Grass } from './Grass'
 import { Stream } from './Stream'
+import { Terrain } from './Terrain'
 import { Treeline } from './Treeline'
 
 // Low golden-hour sun to the right and slightly behind the default view: plants get warm side light and long shadows, like the reference image.
 const SUN: [number, number, number] = [30, 8, -6]
-const HAZE = '#c99a62'
+// matches the sky at the horizon, so distant ground and hills fade into it with no visible edge
+const HAZE = '#d9c3a0'
 // Every model, loaded together: plants appear in one go, and nothing re-suspends after the markers mount.
 const MODELS = ['corn', 'corn-bean', 'squash', 'tobacco', 'strawberry', 'drying-rack', 'basket', 'maple', 'nut-tree'].map((m) => `/models/${m}.glb`)
 MODELS.forEach((url) => useGLTF.preload(url))
@@ -48,7 +50,7 @@ export default function Scene({ onSelect, onMiss }: { onSelect: Select; onMiss: 
       <Environment resolution={128} environmentIntensity={0.55}>
         <Sky sunPosition={SUN} turbidity={9} rayleigh={2.5} />
       </Environment>
-      <fog attach="fog" args={[HAZE, 22, 75]} />
+      <fogExp2 attach="fog" args={[HAZE, 0.011]} />
 
       <hemisphereLight args={['#ffd9a0', '#3a2a14', 0.25]} />
       <directionalLight
@@ -66,10 +68,7 @@ export default function Scene({ onSelect, onMiss }: { onSelect: Select; onMiss: 
         shadow-camera-far={90}
       />
 
-      <mesh rotation-x={-Math.PI / 2} receiveShadow>
-        <circleGeometry args={[60, 64]} />
-        <meshStandardMaterial color="#5f6a30" roughness={1} />
-      </mesh>
+      <Terrain />
       {/* tilled soil under the field, slightly oval so it doesn't read as a tile */}
       <mesh rotation-x={-Math.PI / 2} position-y={0.01} scale={[1, 0.9, 1]} receiveShadow>
         <circleGeometry args={[6.4, 40]} />

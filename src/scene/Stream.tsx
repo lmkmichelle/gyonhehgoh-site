@@ -7,12 +7,18 @@ import { BLACK, Clickable, HOVER, type Select } from './Field'
 
 // A stream along the left-back of the field, running into the forest, with a circular stone fish enclosure built in it.
 // Copy (07-forest-edge): "circles of stone, 30 to 40 feet across, built in the stream" → ring ~11 m across.
-const curve = new CatmullRomCurve3([[-30, 16], [-18, 3], [-12, -8], [-6, -18], [-2, -32]].map(([x, z]) => new Vector3(x, 0, z)))
-const path = curve.getSpacedPoints(160)
+// Ends run far out into the hills (the terrain carves a valley for it), so the stream never visibly stops.
+const curve = new CatmullRomCurve3([[-70, 52], [-42, 28], [-30, 16], [-18, 3], [-12, -8], [-6, -18], [-2, -32], [4, -55], [14, -90]].map(([x, z]) => new Vector3(x, 0, z)))
+const path = curve.getSpacedPoints(300)
 const HALF_WIDTH = 1.6
+const STEP = curve.getLength() / (path.length - 1)
 export const POOL = { x: -12, z: -8, r: 5.5 }
 
-const distToStream = (x: number, z: number) => Math.min(...path.map((p) => Math.hypot(p.x - x, p.z - z)))
+export function distToStream(x: number, z: number) {
+  let d = Infinity
+  for (const p of path) d = Math.min(d, (p.x - x) ** 2 + (p.z - z) ** 2)
+  return Math.sqrt(d)
+}
 /** True where water or the enclosure is, so grass and trees keep out. */
 export const wet = (x: number, z: number, margin = 0) =>
   distToStream(x, z) < HALF_WIDTH + 0.15 + margin || Math.hypot(x - POOL.x, z - POOL.z) < POOL.r + 0.35 + margin
@@ -31,7 +37,7 @@ function ribbon(halfWidth: number, y: number) {
     const t = curve.getTangentAt(i / (path.length - 1))
     const w = halfWidth * (0.85 + rand(i) * 0.3)
     pos.push(p.x - t.z * w, y, p.z + t.x * w, p.x + t.z * w, y, p.z - t.x * w)
-    uv.push(0, i * 0.12, 1.3, i * 0.12) // ~2.5 m tiles; v runs downstream, so scrolling the texture makes the water flow
+    uv.push(0, (i * STEP) / 2.5, 1.3, (i * STEP) / 2.5) // ~2.5 m tiles; v runs downstream, so scrolling the texture makes the water flow
     if (i) index.push(2 * i - 2, 2 * i, 2 * i - 1, 2 * i - 1, 2 * i, 2 * i + 1)
   })
   const g = new BufferGeometry()
@@ -97,7 +103,7 @@ export function Stream({ onSelect }: { onSelect: Select }) {
     }
     rock.computeVertexNormals()
     return {
-      water: new MeshStandardMaterial({ color: '#1a2c24', roughness: 0.15, metalness: 0, normalMap: ripples(), normalScale: new Vector2(0.4, 0.4), envMapIntensity: 0.35 }),
+      water: new MeshStandardMaterial({ color: '#1a2c24', roughness: 0.15, metalness: 0, normalMap: ripples(), normalScale: new Vector2(0.4, 0.4), envMapIntensity: 0.15 }),
       pool: new MeshStandardMaterial({ color: '#17271f', roughness: 0.12, metalness: 0, normalMap: ripples(), normalScale: new Vector2(0.12, 0.12), envMapIntensity: 0.35 }),
       bank: new MeshStandardMaterial({ color: '#5b4a32', roughness: 1 }),
       rock,

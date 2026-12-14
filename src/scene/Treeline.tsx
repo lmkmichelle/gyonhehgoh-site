@@ -11,12 +11,20 @@ const trees = Array.from({ length: 44 }, (_, i) => {
   const a = Math.PI * (0.88 + (i / 43) * 1.25) + (rand(i) - 0.5) * 0.06 // arc behind the field
   const r = 18 + (i % 2) * 7 + rand(i + 7) * 5 // two staggered rows
   return { x: Math.cos(a) * r, z: Math.sin(a) * r, s: 0.7 + rand(i + 3) * 0.45, ry: rand(i + 5) * Math.PI * 2 }
-}).filter((t) => !wet(t.x, t.z, 1.5))
+})
+// Outer ring all the way round, so the garden sits in a clearing. Kept beyond the camera's 24 m orbit so it never blocks the view.
+const outer = Array.from({ length: 34 }, (_, i) => {
+  const a = (i / 34) * Math.PI * 2 + (rand(i + 101) - 0.5) * 0.12
+  const r = 40 + rand(i + 107) * 12
+  return { x: Math.cos(a) * r, z: Math.sin(a) * r, s: 0.8 + rand(i + 103) * 0.45, ry: rand(i + 105) * Math.PI * 2 }
+})
+const dry = (t: { x: number; z: number }) => !wet(t.x, t.z, 1.5)
 
-const maples = trees.filter((_, i) => i % 3 !== 1)
-const nuts = trees.filter((_, i) => i % 3 === 1)
+const inner = { maples: trees.filter((t, i) => i % 3 !== 1 && dry(t)), nuts: trees.filter((t, i) => i % 3 === 1 && dry(t)) }
+const maples = [...inner.maples, ...outer.filter((t, i) => i % 3 !== 1 && dry(t))]
+const nuts = [...inner.nuts, ...outer.filter((t, i) => i % 3 === 1 && dry(t))]
 
-const mapleMark = pick(maples, -7, -19), nutMark = pick(nuts, 7, -19)
+const mapleMark = pick(inner.maples, -7, -19), nutMark = pick(inner.nuts, 7, -19)
 
 export function Treeline({ onSelect }: { onSelect: Select }) {
   const maple = useModel('/models/maple.glb')
