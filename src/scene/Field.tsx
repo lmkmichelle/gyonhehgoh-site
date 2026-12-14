@@ -53,6 +53,8 @@ const tobacco = [0, 1, 3, 5, 7, 9].map((i, k) => {
 // Food storage just outside the field on the left, toward the trees (as in the reference image):
 // drying rack (2 m) and baskets of dried corn.
 // Warming season: mostly empty (one rack, one basket). Cold season: full, a second rack and more baskets (15-season-map).
+// Trodden work area around the racks and baskets: Grass keeps it short so the 0.45 m baskets show.
+export const STORAGE = { x: -7.2, z: 2.0, r: 2.8 }
 const rack = [{ x: -6.9, z: 0.9, r: Math.PI / 2, s: 1 }] // parallel to the field edge
 const coldRacks = [...rack, { x: -7.6, z: 3.4, r: Math.PI / 2 + 0.35, s: 0.95 }]
 const baskets = [{ x: -6.0, z: 1.9, r: 0.3, s: 1 }]
@@ -161,7 +163,8 @@ function Planted({ url, items, hover }: { url: string; items: Placed[]; hover: b
   const { geometry, material } = useModel(url)
   material.emissive = hover ? HOVER : BLACK
   return (
-    <Instances limit={items.length} geometry={geometry} material={material} castShadow receiveShadow>
+    // key: Instances fixes its buffer size (limit) when it mounts, so a longer list needs a fresh one
+    <Instances key={items.length} limit={items.length} geometry={geometry} material={material} castShadow receiveShadow>
       {items.map((p, i) => <Instance key={i} position={[p.x, p.y ?? 0, p.z]} rotation={[0, p.r, 0]} scale={p.s} />)}
     </Instances>
   )
