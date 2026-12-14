@@ -32,7 +32,7 @@ html, body, #root { margin: 0; height: 100%; }
   animation: card-in 0.22s ease-out;
 }
 @keyframes card-in { from { opacity: 0; transform: translateY(6px) scale(0.97); } }
-.panel h2 { margin: 0 2rem 0.1rem 0; font-size: 1.75rem; font-weight: 400; font-variant: small-caps; letter-spacing: 0.05em; color: var(--gold); }
+.panel h2 { margin: 0 2rem 0.1rem 0; font-size: 1.75rem; line-height: 1.1; font-weight: 400; font-variant: small-caps; letter-spacing: 0.05em; color: var(--gold); }
 .panel h3 { font-size: 0.95rem; font-weight: 400; font-variant: small-caps; letter-spacing: 0.1em; color: var(--gold); margin: 1.25rem 0 0.35rem; padding-top: 0.9rem; border-top: 1px solid rgb(232 199 122 / 0.25); }
 .panel p { margin: 0 0 0.75rem; }
 .panel .term { font-size: 1.2rem; /* upright: EB Garamond italic has no ʔ */ color: #f7dca0; margin: 0 0 0.6rem; }
