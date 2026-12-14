@@ -26,9 +26,9 @@ const maples = [...inner.maples, ...outer.filter((t, i) => i % 3 !== 1 && dry(t)
 const nuts = [...inner.nuts, ...outer.filter((t, i) => i % 3 === 1 && dry(t))]
 
 // Warming season: sap runs into bark tubs (06-maple). One tub at the foot of each of the three maples nearest the field, on the field side.
-const tubs = [...inner.maples].sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z)).slice(0, 3).map((t, i) => {
-  const d = Math.hypot(t.x, t.z), k = (d - 1.1 * t.s) / d
-  return { x: t.x * k, z: t.z * k, r: Math.atan2(t.x, t.z) + Math.PI / 2 + (rand(i + 120) - 0.5) * 0.6 }
+export const tubs = [...inner.maples].sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z)).slice(0, 3).map((t, i) => {
+  const d = Math.hypot(t.x, t.z), k = (d - 1.6 * t.s) / d
+  return { x: t.x * k, z: t.z * k, r: Math.atan2(t.x, t.z) + (rand(i + 120) - 0.5) * 0.6 }
 })
 
 const mapleMark = pick(inner.maples, -7, -19), nutMark = pick(inner.nuts, 7, -19)
@@ -50,7 +50,7 @@ export function Treeline({ season, onSelect }: { season: Season; onSelect: Selec
             <>
             {!cold && (
               <Instances limit={tubs.length} geometry={tub.geometry} material={tub.material} castShadow receiveShadow>
-                {tubs.map((t, i) => <Instance key={i} position={[t.x, 0, t.z]} rotation={[0, t.r, 0]} scale={1.4} />)} {/* enlarged ~1.4× (real ~40 cm) so it reads beside 14 m trees */}
+                {tubs.map((t, i) => <Instance key={i} position={[t.x, 0, t.z]} rotation={[0, t.r, 0]} scale={2.2} />)} {/* model is 40 × 10 cm; enlarged to ~90 cm so it reads beside 14 m trees (Grass keeps the grass short here) */}
               </Instances>
             )}
             <Instances limit={maples.length} geometry={maple.geometry} material={maple.material} castShadow receiveShadow>
