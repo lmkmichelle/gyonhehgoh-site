@@ -1,25 +1,73 @@
 import { Canvas } from '@react-three/fiber'
-import { OrbitControls } from '@react-three/drei'
+import { Environment, OrbitControls, Sky } from '@react-three/drei'
+import { Bloom, BrightnessContrast, EffectComposer, HueSaturation, N8AO, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing'
+import { ToneMappingMode } from 'postprocessing'
+import { NoToneMapping } from 'three'
 import { Field } from './Field'
+import { Grass } from './Grass'
+import { Treeline } from './Treeline'
+
+// Low golden-hour sun to the right and slightly behind the default view: plants get warm side light and long shadows, like the reference image.
+const SUN: [number, number, number] = [30, 8, -6]
+const HAZE = '#c99a62'
+const phone = typeof window !== 'undefined' && window.matchMedia('(max-width: 700px)').matches
 
 export default function Scene({ onSelect }: { onSelect: (id: string) => void }) {
   return (
-    <Canvas shadows camera={{ position: [9, 7, 11], fov: 45 }}>
-      <color attach="background" args={['#e9dcbc']} />
-      <fog attach="fog" args={['#e9dcbc', 25, 60]} />
-      <hemisphereLight args={['#fff4d6', '#6b5a3a', 0.9]} />
-      <directionalLight position={[8, 12, 5]} intensity={1.6} castShadow shadow-mapSize={[1024, 1024]} />
+    <Canvas
+      shadows="soft"
+      dpr={[1, phone ? 1.5 : 2]}
+      camera={{ position: [7, 3.2, 9], fov: 40 }}
+      // tone mapping happens once, in the post-processing stack below
+      gl={{ antialias: false, toneMapping: NoToneMapping }}
+    >
+      <Sky sunPosition={SUN} turbidity={4} rayleigh={3.5} mieCoefficient={0.01} mieDirectionalG={0.95} />
+      <Environment resolution={128} environmentIntensity={0.55}>
+        <Sky sunPosition={SUN} turbidity={9} rayleigh={2.5} />
+      </Environment>
+      <fog attach="fog" args={[HAZE, 22, 75]} />
+
+      <hemisphereLight args={['#ffd9a0', '#3a2a14', 0.25]} />
+      <directionalLight
+        position={SUN}
+        color="#ffb25c"
+        intensity={4.2}
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.03}
+        shadow-camera-left={-14}
+        shadow-camera-right={14}
+        shadow-camera-top={14}
+        shadow-camera-bottom={-14}
+        shadow-camera-far={90}
+      />
+
       <mesh rotation-x={-Math.PI / 2} receiveShadow>
-        <circleGeometry args={[30, 48]} />
-        <meshStandardMaterial color="#8a9a52" />
+        <circleGeometry args={[60, 64]} />
+        <meshStandardMaterial color="#5f6a30" roughness={1} />
       </mesh>
-      {/* tilled soil under the field */}
-      <mesh rotation-x={-Math.PI / 2} position-y={0.01} receiveShadow>
-        <planeGeometry args={[10, 10]} />
-        <meshStandardMaterial color="#7a5a3a" />
+      {/* tilled soil under the field, slightly oval so it doesn't read as a tile */}
+      <mesh rotation-x={-Math.PI / 2} position-y={0.01} scale={[1, 0.9, 1]} receiveShadow>
+        <circleGeometry args={[6.4, 40]} />
+        <meshStandardMaterial color="#5a4029" roughness={1} />
       </mesh>
+
+      <Grass count={phone ? 9000 : 28000} />
+      <Treeline />
       <Field onSelect={onSelect} />
-      <OrbitControls makeDefault target={[0, 1, 0]} minDistance={5} maxDistance={30} maxPolarAngle={Math.PI / 2.2} />
+
+      <OrbitControls makeDefault target={[0, 1, 0]} minDistance={4} maxDistance={24} maxPolarAngle={1.45} enableDamping />
+
+      <EffectComposer multisampling={0} enableNormalPass={false}>
+        <N8AO halfRes aoRadius={1.2} distanceFalloff={0.6} intensity={2.2} quality={phone ? 'performance' : 'medium'} />
+        <Bloom mipmapBlur luminanceThreshold={0.75} intensity={0.6} />
+        <HueSaturation saturation={0.05} />
+        <BrightnessContrast contrast={0.12} />
+        <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+        <Vignette offset={0.3} darkness={0.55} />
+        <SMAA />
+      </EffectComposer>
     </Canvas>
   )
 }
